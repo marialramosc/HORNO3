@@ -1,0 +1,762 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--o:#E85D04;--od:#c44e03;--dk:#1a1a1a;--card-bg:var(--color-background-primary);--surface:var(--color-background-secondary);--border:var(--color-border-tertiary);--txt:var(--color-text-primary);--muted:var(--color-text-secondary)}
+body{font-family:'DM Sans',sans-serif;color:var(--txt);background:transparent}
+.wrap{width:100%;max-width:680px;margin:0 auto}
+.phase{display:none}.phase.active{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* NAV */
+.nav{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--o)}
+.dots{display:flex;gap:7px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:.3s}
+.dot.done{background:var(--o)}.dot.cur{background:var(--o);transform:scale(1.5)}
+.step-txt{font-size:12px;color:var(--muted);font-weight:500}
+
+/* CARDS */
+.card{background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:22px;margin-bottom:12px}
+.phase-tag{font-size:11px;font-weight:600;color:var(--o);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.phase-h{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1.15;margin-bottom:10px}
+.phase-body{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:18px}
+
+/* TEAM */
+.team{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.member{display:flex;align-items:center;gap:7px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-md);padding:7px 12px;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+.info-box{background:var(--surface);border-left:3px solid #378ADD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:10px 14px;font-size:14px;color:var(--txt);line-height:1.55;margin-bottom:16px}
+
+/* BUTTONS */
+.btn{padding:10px 20px;font-size:14px;font-weight:500;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:transparent;color:var(--txt);cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif}
+.btn:hover{background:var(--surface)}.btn.pri{background:var(--o);color:#fff;border-color:var(--o)}.btn.pri:hover{background:var(--od)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+/* === SLIDE 2: DASHBOARD GRAPHIC === */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.topic-card{border:1.5px solid var(--border);border-radius:var(--border-radius-lg);padding:0;cursor:pointer;transition:.25s;overflow:hidden;position:relative}
+.topic-card:hover{border-color:var(--o);transform:translateY(-2px)}
+.topic-card.sel{border:2.5px solid var(--o)}
+.topic-banner{height:90px;display:flex;align-items:center;justify-content:center;font-size:42px;position:relative}
+.topic-banner .stat-chip{position:absolute;top:8px;right:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;color:#fff}
+.topic-info{padding:10px 12px;background:var(--card-bg)}
+.topic-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.topic-desc{font-size:11px;color:var(--muted)}
+.mini-bars{display:flex;gap:3px;align-items:flex-end;height:22px;margin-top:6px}
+.mb{width:10px;border-radius:2px 2px 0 0;background:var(--o);opacity:.35;transition:.3s}
+.topic-card.sel .mb{opacity:1}
+.sel-label{font-size:13px;color:var(--o);font-weight:500;margin-bottom:12px;min-height:20px}
+
+/* === SLIDE 3: CHAT === */
+.chat-box{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:12px;margin-bottom:10px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 13px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.55;max-width:88%}
+.msg.u{background:var(--o);color:#fff;margin-left:auto}
+.msg.ai{background:var(--card-bg);border:0.5px solid var(--border);color:var(--txt)}
+.ai-lbl{font-size:10px;font-weight:600;color:var(--o);margin-bottom:3px}
+.typing{display:flex;gap:4px;padding:2px 4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--border);animation:bl 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.q-presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.q-btn{padding:8px 10px;font-size:12px;font-weight:500;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-md);cursor:pointer;text-align:left;transition:.2s;color:var(--txt);font-family:'DM Sans',sans-serif}
+.q-btn:hover{border-color:var(--o);color:var(--o)}
+.custom-row{display:flex;gap:7px;margin-bottom:10px}
+.custom-row input{flex:1;padding:9px 12px;font-size:13px;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--card-bg);color:var(--txt);font-family:'DM Sans',sans-serif}
+.insight-pill{background:var(--surface);border-left:3px solid var(--o);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:9px 13px;font-size:13px;line-height:1.5;margin-bottom:10px;display:none}
+.insight-pill.show{display:block;animation:up .3s ease}
+.i-lbl{font-size:10px;font-weight:600;color:var(--o);margin-bottom:2px}
+
+/* === SLIDE 4: PROMPT BUILDER === */
+.pb-steps{display:flex;gap:0;margin-bottom:16px;border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden}
+.pb-step{flex:1;padding:8px 6px;text-align:center;font-size:11px;font-weight:500;color:var(--muted);background:var(--surface);border-right:0.5px solid var(--border);transition:.2s;cursor:default}
+.pb-step:last-child{border-right:none}
+.pb-step.active{background:var(--o);color:#fff}
+.pb-step.done{background:var(--card-bg);color:var(--o)}
+.pb-step-num{font-size:14px;font-weight:700;display:block;margin-bottom:1px}
+.pb-area{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px}
+.pb-q{font-size:15px;font-weight:600;margin-bottom:10px}
+.pb-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.pb-opt{padding:9px 12px;font-size:13px;background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-md);cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif;color:var(--txt)}
+.pb-opt:hover{border-color:var(--o)}.pb-opt.sel{border:2px solid var(--o);color:var(--o);font-weight:500}
+.pb-or{font-size:12px;color:var(--muted);margin:6px 0;text-align:center}
+.pb-inp{width:100%;padding:9px 12px;font-size:13px;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--card-bg);color:var(--txt);font-family:'DM Sans',sans-serif;margin-bottom:8px}
+.prompt-assembly{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:14px;margin-bottom:12px}
+.pa-label{font-size:11px;font-weight:600;color:var(--o);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.prompt-final{font-size:13px;line-height:1.7;color:var(--txt);font-style:italic;min-height:60px}
+.prompt-edit-area{width:100%;padding:10px 12px;font-size:13px;line-height:1.7;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--card-bg);color:var(--txt);font-family:'DM Sans',sans-serif;resize:vertical;min-height:80px;margin-bottom:8px;display:none}
+
+/* EVAL */
+.eval-box{background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px;display:none}
+.eval-box.show{display:block;animation:up .4s ease}
+.eval-score{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.eval-num{font-family:'Syne',sans-serif;font-weight:800;font-size:32px}
+.eval-label{font-size:13px;color:var(--muted)}
+.eval-criteria{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ec-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.ec-name{width:110px;color:var(--muted);flex-shrink:0}
+.ec-bar-wrap{flex:1;height:7px;background:var(--surface);border-radius:4px;overflow:hidden}
+.ec-bar{height:100%;border-radius:4px;background:var(--o);transition:width 1s ease}
+.ec-val{width:30px;text-align:right;font-weight:500;font-size:12px}
+.eval-tips{font-size:13px;line-height:1.65;color:var(--txt)}
+.tip-item{display:flex;gap:8px;margin-bottom:7px;padding:8px 10px;background:var(--surface);border-radius:var(--border-radius-md)}
+.tip-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* SLIDE 4.5 PREVIEW */
+.format-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ftab{padding:7px 14px;font-size:12px;font-weight:500;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-md);cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif;color:var(--txt)}
+.ftab:hover{border-color:var(--o)}.ftab.sel{background:var(--o);color:#fff;border-color:var(--o)}
+.format-preview{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px;min-height:160px;margin-bottom:12px;animation:up .3s ease}
+.fp-generating{text-align:center;padding:30px;font-size:13px;color:var(--muted)}
+
+/* SLIDE 5 SURVEY */
+.sq{margin-bottom:14px}.sq label{font-size:14px;font-weight:500;display:block;margin-bottom:7px}
+.sq select,.sq textarea{width:100%;padding:9px 12px;font-size:13px;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--card-bg);color:var(--txt);font-family:'DM Sans',sans-serif}
+.sq textarea{resize:vertical;min-height:60px}
+.stars{display:flex;gap:7px;margin-bottom:16px}
+.star{font-size:26px;cursor:pointer;opacity:.25;transition:.15s;filter:grayscale(1)}
+.star.on{opacity:1;filter:none}
+
+/* SLIDE 6 RESULT */
+.res-hero{text-align:center;padding:20px 0 16px}
+.trophy{font-size:64px;margin-bottom:10px;display:block;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.res-h{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;margin-bottom:8px}
+.res-sub{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:20px}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sc-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-md);padding:12px}
+.sc-name{font-size:11px;color:var(--muted);margin-bottom:4px}
+.sc-val{font-size:20px;font-weight:700}
+.sc-bar-w{height:5px;background:var(--border);border-radius:3px;margin-top:6px;overflow:hidden}
+.sc-bar{height:100%;border-radius:3px;background:var(--o);transition:width 1.2s ease}
+.detail-block{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px}
+.db-label{font-size:11px;font-weight:600;color:var(--o);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.detail-item{display:flex;gap:10px;margin-bottom:10px;font-size:13px;line-height:1.55}
+.detail-item:last-child{margin-bottom:0}
+.di-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.badge{display:inline-block;padding:4px 12px;border-radius:var(--border-radius-md);font-size:11px;font-weight:600;margin-right:6px;margin-bottom:6px}
+.badge.gold{background:#FAC775;color:#412402}.badge.winner{background:var(--o);color:#fff}.badge.info{background:var(--color-background-info);color:var(--color-text-info)}
+.ticket{background:#fff8f3;border:1.5px dashed var(--o);border-radius:var(--border-radius-md);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ticket-ico{font-size:32px}
+.ticket-txt{font-size:13px;color:#412402;line-height:1.5}
+.ticket-txt strong{font-size:15px;display:block;color:var(--o);font-weight:700;margin-bottom:2px}
+.hof-box{background:#111;border-radius:var(--border-radius-lg);padding:16px;text-align:center;margin-bottom:12px}
+.hof-lbl{font-family:'Syne',sans-serif;font-weight:800;color:var(--o);font-size:13px;margin-bottom:8px}
+.hof-screen{background:#000;border:1px solid #333;border-radius:var(--border-radius-md);padding:12px}
+.hof-screen p{color:#ff6b35;font-size:13px;font-family:'DM Sans',sans-serif;margin-bottom:4px}
+.hof-screen p:last-child{margin-bottom:0}
+.no-hof{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:12px;font-size:14px;line-height:1.65}
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+</style>
+
+<div class="wrap">
+<div class="nav">
+  <span class="nav-logo">HORNO 3 × IA</span>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="step-txt" id="steplbl">Paso 1 de 6</span>
+    <div class="dots" id="dotrow">
+      <div class="dot cur" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div><div class="dot" id="d5"></div><div class="dot" id="d6"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 1 ═══ -->
+<div class="phase active" id="p0">
+<div class="card">
+  <div class="phase-tag">bienvenida</div>
+  <div class="phase-h">¡Hola, bienvenido a Horno 3!</div>
+  <div class="phase-body">Eres parte del equipo <strong>"Los Acereros"</strong>. Hoy van a analizar datos reales del mundo con inteligencia artificial y crear contenido para exhibirlo en el museo. ¿Están listos?</div>
+  <div class="team">
+    <div class="member"><div class="av" style="background:var(--o)">TÚ</div><span style="font-size:14px">Tú (líder)</span></div>
+    <div class="member"><div class="av" style="background:#1D9E75">KL</div><span style="font-size:14px">Karla</span></div>
+    <div class="member"><div class="av" style="background:#378ADD">RM</div><span style="font-size:14px">Rodrigo</span></div>
+    <div class="member"><div class="av" style="background:#D4537E">SV</div><span style="font-size:14px">Sofía</span></div>
+  </div>
+  <div class="info-box"><strong>Duración:</strong> 1.5 – 2 horas &nbsp;·&nbsp; <strong>Meta:</strong> Crear un proyecto para competir por el <strong>Hall of Fame</strong> del museo y ganar entradas gratis.</div>
+  <button class="btn pri" onclick="go(1)">Comenzar experiencia ↗</button>
+</div>
+</div>
+
+<!-- ═══ SLIDE 2: GRAPHIC DASHBOARD ═══ -->
+<div class="phase" id="p1">
+<div class="card">
+  <div class="phase-tag">microexperiencia 1 — datos</div>
+  <div class="phase-h">Elige tu tema STEM</div>
+  <div class="phase-body">En la pantalla grande del museo ven estos datos en vivo. Discutan en equipo y elijan el tema que quieren explorar hoy.</div>
+  <div class="dash-grid">
+    <div class="topic-card" id="tc-clima" onclick="pickTopic('clima')">
+      <div class="topic-banner" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">
+        🌡️
+        <div class="stat-chip" style="background:#E85D04">+1.2°C</div>
+      </div>
+      <div class="topic-info">
+        <div class="topic-name">Cambio climático</div>
+        <div class="topic-desc">Temperatura global vs. 1850</div>
+        <div class="mini-bars">
+          <div class="mb" style="height:8px"></div><div class="mb" style="height:11px"></div><div class="mb" style="height:13px"></div>
+          <div class="mb" style="height:15px"></div><div class="mb" style="height:18px"></div><div class="mb" style="height:22px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="topic-card" id="tc-ozono" onclick="pickTopic('ozono')">
+      <div class="topic-banner" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb)">
+        🌐
+        <div class="stat-chip" style="background:#185FA5">−0.5%/año</div>
+      </div>
+      <div class="topic-info">
+        <div class="topic-name">Capa de ozono</div>
+        <div class="topic-desc">Reducción anual del ozono total</div>
+        <div class="mini-bars">
+          <div class="mb" style="height:22px;background:#185FA5"></div><div class="mb" style="height:19px;background:#185FA5"></div>
+          <div class="mb" style="height:17px;background:#185FA5"></div><div class="mb" style="height:15px;background:#185FA5"></div>
+          <div class="mb" style="height:12px;background:#185FA5"></div><div class="mb" style="height:9px;background:#185FA5"></div>
+        </div>
+      </div>
+    </div>
+    <div class="topic-card" id="tc-agua" onclick="pickTopic('agua')">
+      <div class="topic-banner" style="background:linear-gradient(135deg,#e1f5fe,#b3e5fc)">
+        💧
+        <div class="stat-chip" style="background:#0277BD">63% en riesgo</div>
+      </div>
+      <div class="topic-info">
+        <div class="topic-name">Agua en México</div>
+        <div class="topic-desc">Municipios con estrés hídrico</div>
+        <div class="mini-bars">
+          <div class="mb" style="height:10px;background:#0277BD"></div><div class="mb" style="height:14px;background:#0277BD"></div>
+          <div class="mb" style="height:17px;background:#0277BD"></div><div class="mb" style="height:20px;background:#0277BD"></div>
+          <div class="mb" style="height:22px;background:#0277BD"></div><div class="mb" style="height:22px;background:#0277BD"></div>
+        </div>
+      </div>
+    </div>
+    <div class="topic-card" id="tc-bio" onclick="pickTopic('bio')">
+      <div class="topic-banner" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">
+        🦋
+        <div class="stat-chip" style="background:#2E7D32">1M+ especies</div>
+      </div>
+      <div class="topic-info">
+        <div class="topic-name">Biodiversidad</div>
+        <div class="topic-desc">Especies en riesgo de extinción</div>
+        <div class="mini-bars">
+          <div class="mb" style="height:6px;background:#2E7D32"></div><div class="mb" style="height:9px;background:#2E7D32"></div>
+          <div class="mb" style="height:13px;background:#2E7D32"></div><div class="mb" style="height:17px;background:#2E7D32"></div>
+          <div class="mb" style="height:20px;background:#2E7D32"></div><div class="mb" style="height:22px;background:#2E7D32"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sel-label" id="topic-sel-lbl">Toca un tema para seleccionarlo.</div>
+  <button class="btn pri" id="btn-t" disabled onclick="go(2)">Analizar con IA ↗</button>
+</div>
+</div>
+
+<!-- ═══ SLIDE 3: CHAT ═══ -->
+<div class="phase" id="p2">
+<div class="card">
+  <div class="phase-tag">microexperiencia 1 — análisis con ia</div>
+  <div class="phase-h">Pregúntale a la IA</div>
+  <div class="phase-body">Usa las preguntas sugeridas o escribe la tuya propia. Hagan al menos una pregunta para obtener su insight.</div>
+  <div class="chat-box" id="chatbox">
+    <div class="msg ai"><div class="ai-lbl">IA del museo</div>Hola equipo, estoy lista para analizar los datos con ustedes. ¿Qué quieren explorar?</div>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:500">Preguntas sugeridas:</div>
+  <div class="q-presets">
+    <div class="q-btn" onclick="askQ('¿Cuáles son las 3 causas principales?','q1')">¿Cuáles son las 3 causas principales?</div>
+    <div class="q-btn" onclick="askQ('¿Cómo afecta esto a México?','q2')">¿Cómo afecta esto a México?</div>
+    <div class="q-btn" onclick="askQ('¿Qué soluciones concretas existen hoy?','q3')">¿Qué soluciones concretas existen hoy?</div>
+    <div class="q-btn" onclick="askQ('¿Qué pasará si no actuamos en 20 años?','q4')">¿Qué pasa si no actuamos en 20 años?</div>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:500">O escribe tu propia pregunta:</div>
+  <div class="custom-row">
+    <input type="text" id="custom-q" placeholder="Ej: ¿Cuánto afecta esto a Monterrey?" onkeydown="if(event.key==='Enter')sendCustom()"/>
+    <button class="btn pri" onclick="sendCustom()">Preguntar</button>
+  </div>
+  <div class="insight-pill" id="insight-pill"><div class="i-lbl">insight del equipo</div><span id="insight-txt"></span></div>
+  <button class="btn pri" id="btn-chat" disabled onclick="go(3)">Tenemos nuestro insight ↗</button>
+</div>
+</div>
+
+<!-- ═══ SLIDE 4: PROMPT BUILDER ═══ -->
+<div class="phase" id="p3">
+<div class="card">
+  <div class="phase-tag">microexperiencia 2 — prompt builder</div>
+  <div class="phase-h">Construye tu prompt paso a paso</div>
+  <div class="phase-body">Van a armar juntos el prompt para pedirle a la IA que cree su contenido. Cada paso agrega una capa más poderosa.</div>
+  <div class="pb-steps" id="pbsteps">
+    <div class="pb-step active" id="ps0"><span class="pb-step-num">1</span>Datos</div>
+    <div class="pb-step" id="ps1"><span class="pb-step-num">2</span>Formato</div>
+    <div class="pb-step" id="ps2"><span class="pb-step-num">3</span>Estilo</div>
+    <div class="pb-step" id="ps3"><span class="pb-step-num">4</span>Audiencia</div>
+    <div class="pb-step" id="ps4"><span class="pb-step-num">5</span>Acción</div>
+  </div>
+  <div class="pb-area" id="pb-area"></div>
+  <div class="prompt-assembly">
+    <div class="pa-label">Prompt ensamblado</div>
+    <div class="prompt-final" id="prompt-display">Aquí irá apareciendo tu prompt conforme avances en los pasos...</div>
+    <textarea class="prompt-edit-area" id="prompt-edit" oninput="syncEdit()"></textarea>
+    <div style="display:none" id="edit-btn-row">
+      <button class="btn" id="toggle-edit-btn" onclick="toggleEdit()">✏️ Editar prompt</button>
+    </div>
+  </div>
+  <div class="eval-box" id="eval-box"></div>
+  <div class="btn-row">
+    <button class="btn pri" id="btn-eval" style="display:none" onclick="evaluatePrompt()">Evaluar mi prompt con IA ↗</button>
+    <button class="btn pri" id="btn-pb-next" style="display:none" onclick="go(4)">Ver previsualización ↗</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SLIDE 4.5: PREVIEW ═══ -->
+<div class="phase" id="p4">
+<div class="card">
+  <div class="phase-tag">previsualización generada por ia</div>
+  <div class="phase-h">Así quedaría tu contenido</div>
+  <div class="phase-body">Basándose en el prompt que construyeron, la IA generó estas opciones. Elige la que más le guste al equipo.</div>
+  <div class="format-tabs">
+    <div class="ftab sel" id="ft-video" onclick="showFormat('video')">🎬 Video</div>
+    <div class="ftab" id="ft-info" onclick="showFormat('info')">📊 Infografía</div>
+    <div class="ftab" id="ft-post" onclick="showFormat('post')">📱 Post</div>
+    <div class="ftab" id="ft-narr" onclick="showFormat('narr')">✍️ Narrativa</div>
+  </div>
+  <div class="format-preview" id="format-preview"></div>
+  <button class="btn pri" onclick="go(5)">Subir este proyecto al museo ↗</button>
+</div>
+</div>
+
+<!-- ═══ SLIDE 5: SURVEY ═══ -->
+<div class="phase" id="p5">
+<div class="card">
+  <div class="phase-tag">microexperiencia 3 — encuesta</div>
+  <div class="phase-h">Proyecto subido 🎉</div>
+  <div class="phase-body">Su proyecto ya está en la plataforma del museo compitiendo. Completen esta encuesta para ayudar al museo a mejorar la experiencia para los siguientes equipos.</div>
+  <div class="divider"></div>
+  <div class="sq"><label>¿Qué tan fácil fue usar la IA?</label>
+    <select id="s1"><option value="">Selecciona...</option><option>Muy fácil</option><option>Fácil</option><option>Normal</option><option>Difícil</option></select></div>
+  <div class="sq"><label>¿Qué parte disfrutaron más?</label>
+    <select id="s2"><option value="">Selecciona...</option><option>Analizar los datos</option><option>Hacer preguntas a la IA</option><option>Construir el prompt</option><option>Ver la previsualización</option><option>Competir por el Hall of Fame</option></select></div>
+  <div class="sq"><label>¿Qué mejorarían de la experiencia? (opcional)</label>
+    <textarea id="s3" placeholder="Su opinión ayuda a mejorar Horno 3 x IA para los siguientes equipos..."></textarea></div>
+  <div style="font-size:14px;font-weight:500;margin-bottom:8px">Calificación general</div>
+  <div class="stars" id="stars">
+    <span class="star" onclick="rate(1)">⭐</span><span class="star" onclick="rate(2)">⭐</span><span class="star" onclick="rate(3)">⭐</span>
+    <span class="star" onclick="rate(4)">⭐</span><span class="star" onclick="rate(5)">⭐</span>
+  </div>
+  <button class="btn pri" onclick="submitSurvey()">Enviar y ver resultados ↗</button>
+</div>
+</div>
+
+<!-- ═══ SLIDE 6: RESULT ═══ -->
+<div class="phase" id="p6">
+<div class="card">
+  <div class="res-hero">
+    <span id="trophy-ico" class="trophy"></span>
+    <div class="res-h" id="res-h"></div>
+    <div class="res-sub" id="res-sub"></div>
+  </div>
+  <div id="res-body"></div>
+  <button class="btn" style="margin-top:8px;width:100%" onclick="resetAll()">↩ Jugar de nuevo</button>
+</div>
+</div>
+</div>
+
+<script>
+let curPhase=0,topic=null,chatCount=0,starRating=0;
+let pbStep=0,pbAnswers={data:'',format:'',style:'',audience:'',action:''};
+let promptEvaluated=false,editMode=false,chosenFormat='video';
+
+const topicNames={clima:'cambio climático',ozono:'capa de ozono',agua:'agua en México',bio:'biodiversidad'};
+const dataInsights={
+  clima:{
+    q1:'Las 3 causas principales son: (1) Quema de combustibles fósiles que genera el 70% de las emisiones globales. (2) Deforestación masiva: perdemos 10 millones de hectáreas de bosque por año. (3) Ganadería industrial, responsable del 14.5% del total de emisiones. México aporta 1.4% del CO₂ global pero ya sufre impactos severos como sequías extremas en el norte.',
+    q2:'México es uno de los 10 países más vulnerables al cambio climático. La sequía en Nuevo León redujo las precipitaciones 40% en 2022. El nivel del mar sube 3mm/año en el Golfo de México, amenazando Veracruz y Tabasco. Las olas de calor en el norte ya superan los 50°C.',
+    q3:'Las soluciones más efectivas hoy son: energía solar (el precio cayó 90% en 10 años, Mexico tiene potencial de 3,000 horas de sol/año), electromovilidad (ya hay 50,000 autos eléctricos en México), y reforestación urbana. La Ciudad de México planea 100,000 árboles nuevos para 2025.',
+    q4:'Sin acción, para 2045 el norte de México podría ser inhabitable en verano con temperaturas de +55°C. 15 millones de mexicanos podrían convertirse en refugiados climáticos internos. El PIB nacional podría caer entre 4 y 8% anual solo por efectos del clima.'
+  },
+  ozono:{
+    q1:'Las 3 causas son: (1) CFCs antiguos en refrigeradores y aerosoles — siguen activos hasta 80 años en la atmósfera. (2) Halones industriales usados en extintores de fuego. (3) Óxido nitroso de fertilizantes agrícolas, el culpable más activo hoy desde que los CFCs fueron prohibidos.',
+    q2:'México ratificó el Protocolo de Montreal en 1988 y eliminó la producción de CFCs en 2010. Monterrey fue ciudad pionera en reciclar equipos de refrigeración con CFCs. El agujero antártico ya no crece gracias a este esfuerzo global, pero tardará 50 años en sanar completamente.',
+    q3:'El Protocolo de Montreal es el tratado ambiental más exitoso de la historia. Los HFCs (sustitutos de CFCs) aún tienen alto potencial de calentamiento global. Las alternativas naturales como CO₂, amoniaco y propano ya están disponibles y son 95% menos dañinas.',
+    q4:'Sin protección de ozono, la radiación UV extra causaría 2 millones de casos adicionales de cáncer de piel al año mundialmente. Los ecosistemas marinos colapsarían porque el fitoplancton, base de la cadena alimentaria oceánica, es extremadamente sensible a la radiación UV.'
+  },
+  agua:{
+    q1:'Las 3 causas del estrés hídrico en México son: (1) Sobreexplotación de acuíferos al 150% de su capacidad en la Zona Metropolitana de Monterrey. (2) Redes de distribución con 40% de pérdidas por fugas sin reparar. (3) La agricultura consume el 76% del agua nacional, mucha de ella con riego por inundación muy ineficiente.',
+    q2:'Nuevo León vivió la crisis hídrica más seria de su historia en 2022. El acuífero del Valle de Monterrey está sobreexplotado. La Presa La Boca opera al 15% de su capacidad. Sin cambios estructurales, se proyecta una crisis permanente para el 2030 en la región metropolitana.',
+    q3:'Las soluciones más viables: (1) Captación de agua de lluvia en techos (potencial de 8 litros por m²/hora en Monterrey). (2) Tratamiento de aguas residuales (solo el 50% del agua en México se trata hoy). (3) Riego por goteo en agricultura que ahorra hasta 60% de agua. (4) Tarifas reales que desincentiven el desperdicio.',
+    q4:'Para 2040, México podría tener 15 ciudades en emergencia hídrica permanente. El PIB nacional podría caer 6% anual por conflictos por agua y pérdidas agrícolas. Monterrey, como zona industrial clave, es ciudad de alto riesgo con capacidad de afectar cadenas de suministro globales.'
+  },
+  bio:{
+    q1:'Las 3 causas principales son: (1) Destrucción de hábitat — el 75% de la superficie terrestre del planeta ya está alterada por humanos. (2) Sobreexplotación de especies por pesca, caza y tráfico ilegal de fauna. (3) Cambio climático que desplaza los ecosistemas más rápido de lo que las especies pueden adaptarse, creando una brecha mortal.',
+    q2:'México es megadiverso: alberga el 10% de todas las especies del mundo. Pero 475 especies mexicanas están en peligro crítico. El ajolote, símbolo nacional y único en el mundo, podría extinguirse en libertad en menos de 5 años. La Monarch Butterfly Biosphere Reserve perdió 22% de su superficie forestal en 10 años.',
+    q3:'Las soluciones más efectivas son: corredores biológicos que conecten áreas protegidas fragmentadas, aumentar las Áreas Naturales Protegidas (México tiene solo 12% vs 30% recomendado por la ONU), programas de reproducción en cautiverio y reforestación con especies nativas, no exóticas.',
+    q4:'El colapso de polinizadores (abejas, mariposas, murciélagos) destruiría el 35% de la producción alimentaria mundial. México perdería cultivos por valor de 500 mil millones de pesos al año. Sin diversidad genética, los cultivos serían vulnerables a plagas que podrían causar hambrunas masivas.'
+  }
+};
+const customAI={
+  clima:['El cambio climático en Monterrey se manifiesta con veranos más largos e intensos y una reducción del 30% en precipitaciones desde 1980. Las industrias de la región son responsables del 3% de las emisiones nacionales.','Las energías renovables en México ya generan el 28% de la electricidad nacional. El sol y el viento del norte del país tienen potencial para cubrir el 80% de la demanda energética nacional para 2040.'],
+  ozono:['La capa de ozono se recupera a razón de 1-3% por década. A ese ritmo, podría estar completamente sana para 2065. El esfuerzo global del Protocolo de Montreal es considerado el mayor éxito de cooperación internacional en historia ambiental.','Los sustitutos de los CFCs, los HFCs, son 1,430 veces más potentes como gases de efecto invernadero. La enmienda de Kigali de 2016 busca eliminarlos gradualmente antes de 2045.'],
+  agua:['El acuífero del Valle de Monterrey tiene una recarga natural de solo 200 millones de m³ anuales, pero se extraen 320 millones. Ese déficit de 120 millones de m³ representa agua "prestada" que no se recupera.','La huella hídrica de 1 kg de carne de res es de 15,000 litros. Cambiar el 20% del consumo de carne por proteínas vegetales en Monterrey ahorraría el equivalente a 2 presas La Boca por año.'],
+  bio:['El tráfico ilegal de fauna es el tercer negocio criminal más lucrativo del mundo, después de drogas y armas, con ganancias de 20 mil millones de dólares anuales. México es origen y destino clave de esta red global.','La pérdida de una sola especie de abeja polinizadora puede reducir la producción agrícola local hasta en un 40%. En Sonora y Sinaloa, la crisis de abejas ya afecta cultivos de aguacate y tomate exportados a EE.UU.']
+};
+
+const pbConfig=[
+  {key:'data',q:'¿Qué datos o hallazgo principal quieren comunicar?',
+   opts:['El dato más impactante del análisis','Una comparación antes vs. después','Datos específicos de México / Monterrey','Tendencia a futuro si no actuamos'],
+   custom:true,ph:'Ej: El 63% de los municipios de México tienen estrés hídrico severo'},
+  {key:'format',q:'¿En qué formato quieren que la IA genere el contenido?',
+   opts:['Video corto animado de 60 segundos','Infografía visual para redes sociales','Presentación de 5 diapositivas','Historia / narrativa visual inmersiva'],
+   custom:false,ph:''},
+  {key:'style',q:'¿Qué estilo visual quieren para el contenido?',
+   opts:['Urgente y alarmante — números grandes en rojo','Esperanzador y positivo — soluciones en verde','Científico y preciso — gráficas y tablas claras','Emocional y cercano — historias de personas reales'],
+   custom:true,ph:'Ej: Minimalista con fondo negro y tipografía impactante'},
+  {key:'audience',q:'¿A quién va dirigido el contenido?',
+   opts:['Jóvenes de 15–18 años en México','Familias con niños en Monterrey','Funcionarios y tomadores de decisiones','Comunidad escolar y maestros'],
+   custom:true,ph:'Ej: Estudiantes de preparatoria del noreste de México'},
+  {key:'action',q:'¿Qué quieren que la audiencia haga después de ver el contenido?',
+   opts:['Compartirlo en redes sociales con un hashtag','Cambiar un hábito concreto en su vida diaria','Firmar una petición o unirse a un movimiento','Investigar más sobre el tema y educarse'],
+   custom:true,ph:'Ej: Reducir su consumo de agua en casa empezando esta semana'}
+];
+
+const promptParts={
+  labels:['📊 Datos:','🎬 Formato:','🎨 Estilo:','👥 Audiencia:','📣 Llamada a acción:'],
+  keys:['data','format','style','audience','action']
+};
+
+function buildPromptText(){
+  const t=topicNames[topic]||'este tema';
+  let parts=[];
+  if(pbAnswers.data) parts.push('Crea contenido sobre '+t+' que comunique: '+pbAnswers.data+'.');
+  if(pbAnswers.format) parts.push('Formato: '+pbAnswers.format+'.');
+  if(pbAnswers.style) parts.push('Estilo visual: '+pbAnswers.style+'.');
+  if(pbAnswers.audience) parts.push('Audiencia: '+pbAnswers.audience+'.');
+  if(pbAnswers.action) parts.push('Al final, incluye una llamada a acción para que la audiencia: '+pbAnswers.action+'.');
+  return parts.length?parts.join(' '):'Aquí irá tu prompt conforme avances en los pasos...';
+}
+
+function renderPBStep(){
+  const cfg=pbConfig[pbStep];
+  const area=document.getElementById('pb-area');
+  let html=`<div class="pb-q">${cfg.q}</div><div class="pb-opts">`;
+  cfg.opts.forEach((o,i)=>{
+    const sel=pbAnswers[cfg.key]===o?' sel':'';
+    html+=`<div class="pb-opt${sel}" id="pbo${i}" onclick="pickPBOpt('${cfg.key}','${o.replace(/'/g,"\\'")}',${i})">${o}</div>`;
+  });
+  html+='</div>';
+  if(cfg.custom){
+    html+=`<div class="pb-or">— o escribe tu propia respuesta —</div>
+    <input class="pb-inp" id="pbinp" placeholder="${cfg.ph}" value="${(pbAnswers[cfg.key]&&!cfg.opts.includes(pbAnswers[cfg.key]))?pbAnswers[cfg.key]:''}" oninput="typePB('${cfg.key}')"/>`;
+  }
+  html+=`<div class="btn-row" style="margin-top:4px">`;
+  if(pbStep>0) html+=`<button class="btn" onclick="pbBack()">← Anterior</button>`;
+  html+=`<button class="btn pri" id="pbnext" onclick="pbNext()" ${pbAnswers[cfg.key]?'':'disabled'}>`;
+  html+=(pbStep<4)?'Siguiente paso →':'Completar prompt ✓';
+  html+='</button></div>';
+  area.innerHTML=html;
+  for(let i=0;i<5;i++){
+    const el=document.getElementById('ps'+i);
+    if(i<pbStep){el.className='pb-step done';}
+    else if(i===pbStep){el.className='pb-step active';}
+    else{el.className='pb-step';}
+  }
+  document.getElementById('prompt-display').textContent=buildPromptText();
+  if(editMode) document.getElementById('prompt-edit').value=buildPromptText();
+}
+
+function pickPBOpt(key,val,idx){
+  pbAnswers[key]=val;
+  document.querySelectorAll('.pb-opt').forEach(el=>el.classList.remove('sel'));
+  const el=document.getElementById('pbo'+idx); if(el) el.classList.add('sel');
+  const inp=document.getElementById('pbinp'); if(inp) inp.value='';
+  const nb=document.getElementById('pbnext'); if(nb) nb.disabled=false;
+  document.getElementById('prompt-display').textContent=buildPromptText();
+  if(editMode) document.getElementById('prompt-edit').value=buildPromptText();
+}
+function typePB(key){
+  const inp=document.getElementById('pbinp');
+  if(!inp) return;
+  pbAnswers[key]=inp.value.trim();
+  document.querySelectorAll('.pb-opt').forEach(el=>el.classList.remove('sel'));
+  const nb=document.getElementById('pbnext'); if(nb) nb.disabled=!pbAnswers[key];
+  document.getElementById('prompt-display').textContent=buildPromptText();
+  if(editMode) document.getElementById('prompt-edit').value=buildPromptText();
+}
+function pbNext(){
+  if(pbStep<4){pbStep++;renderPBStep();}
+  else{
+    document.getElementById('pb-area').innerHTML='<div style="font-size:14px;color:var(--o);font-weight:600;padding:8px 0">✓ Prompt completo. Ahora evalúalo con IA para ver cómo mejorarlo.</div>';
+    document.getElementById('btn-eval').style.display='inline-block';
+    document.getElementById('edit-btn-row').style.display='block';
+    document.getElementById('prompt-display').textContent=buildPromptText();
+    document.getElementById('prompt-edit').value=buildPromptText();
+  }
+}
+function pbBack(){if(pbStep>0){pbStep--;renderPBStep();}}
+
+function toggleEdit(){
+  editMode=!editMode;
+  const disp=document.getElementById('prompt-display');
+  const edit=document.getElementById('prompt-edit');
+  const btn=document.getElementById('toggle-edit-btn');
+  if(editMode){disp.style.display='none';edit.style.display='block';edit.value=buildPromptText();btn.textContent='👁 Ver prompt';}
+  else{disp.style.display='block';disp.textContent=edit.value||buildPromptText();edit.style.display='none';btn.textContent='✏️ Editar prompt';}
+}
+function syncEdit(){
+  const edit=document.getElementById('prompt-edit');
+  const disp=document.getElementById('prompt-display');
+  if(disp) disp.textContent=edit.value;
+}
+
+function evaluatePrompt(){
+  const box=document.getElementById('eval-box');
+  box.className='eval-box show';
+  box.innerHTML='<div style="font-size:13px;color:var(--muted);padding:8px 0"><div class="typing"><span></span><span></span><span></span></div><span style="margin-left:8px">La IA está evaluando tu prompt...</span></div>';
+  
+  const promptText=editMode?document.getElementById('prompt-edit').value:buildPromptText();
+  const hasStyle=pbAnswers.style||promptText.toLowerCase().includes('estilo')||promptText.toLowerCase().includes('visual');
+  const hasData=pbAnswers.data||promptText.toLowerCase().includes('dato')||promptText.toLowerCase().includes('%');
+  const hasAudience=pbAnswers.audience||promptText.toLowerCase().includes('audiencia')||promptText.toLowerCase().includes('joven');
+  const hasAction=pbAnswers.action||promptText.toLowerCase().includes('acción')||promptText.toLowerCase().includes('compartir');
+  const hasFormat=pbAnswers.format||promptText.toLowerCase().includes('formato')||promptText.toLowerCase().includes('video');
+  
+  const scores={
+    especificidad: hasData?85:55,
+    creatividad: hasStyle?88:60,
+    claridad: hasFormat?90:70,
+    impacto: hasAction?92:65,
+    contexto: hasAudience?87:58
+  };
+  const total=Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/5);
+
+  const tips=[];
+  if(!hasData) tips.push({icon:'📊',title:'Agrega datos específicos',body:'Tu prompt no menciona ningún dato concreto. Incluye cifras reales como "63% de municipios" o "aumento de 1.2°C" para que la IA genere contenido más preciso e impactante.'});
+  if(!hasStyle) tips.push({icon:'🎨',title:'Define el estilo visual con más detalle',body:'Sin instrucciones de estilo, la IA elegirá algo genérico. Intenta algo como: "usa colores cálidos y tipografía grande para crear urgencia" o "estilo minimalista con fondo oscuro y datos en naranja".'});
+  if(!hasAudience) tips.push({icon:'👥',title:'Especifica mejor a tu audiencia',body:'En vez de "jóvenes", prueba: "estudiantes de preparatoria de Monterrey, 15–17 años, que usan Instagram y TikTok". Cuanto más específica la audiencia, más relevante el contenido generado.'});
+  if(!hasAction) tips.push({icon:'📣',title:'Incluye una llamada a acción clara',body:'Dile a la IA qué debe hacer el espectador al final. Ejemplo: "termina con un QR code y el mensaje: Toma acción esta semana, cambia 1 hábito".'});
+  if(tips.length===0) tips.push({icon:'✅',title:'Excelente estructura general',body:'Tu prompt tiene todos los elementos clave. Para hacerlo aún más poderoso, intenta agregar una restricción creativa como: "usa analogías con la cultura de Monterrey" o "incluye una comparación con datos de hace 30 años".'});
+
+  setTimeout(()=>{
+    let html=`<div class="eval-score"><span class="eval-num" style="color:${total>=80?'#1D9E75':total>=65?'var(--o)':'#E24B4A'}">${total}</span><span class="eval-label">/ 100 — ${total>=80?'Prompt sólido':'Tiene potencial, mejora estos puntos'}</span></div>`;
+    html+='<div class="eval-criteria">';
+    Object.entries(scores).forEach(([k,v])=>{
+      html+=`<div class="ec-row"><span class="ec-name">${k.charAt(0).toUpperCase()+k.slice(1)}</span><div class="ec-bar-wrap"><div class="ec-bar" style="width:0%" data-w="${v}%"></div></div><span class="ec-val">${v}%</span></div>`;
+    });
+    html+='</div><div class="eval-tips">';
+    tips.forEach(t=>{
+      html+=`<div class="tip-item"><span class="tip-icon">${t.icon}</span><div><strong style="display:block;font-size:13px;margin-bottom:2px">${t.title}</strong><span style="font-size:12px;color:var(--muted);line-height:1.55">${t.body}</span></div></div>`;
+    });
+    html+='</div>';
+    box.innerHTML=html;
+    setTimeout(()=>{box.querySelectorAll('.ec-bar').forEach(b=>{b.style.width=b.dataset.w;});},100);
+    document.getElementById('btn-eval').style.display='none';
+    document.getElementById('btn-pb-next').style.display='inline-block';
+    promptEvaluated=true;
+  },1600);
+}
+
+const formatPreviews={
+  video:(t)=>`<div style="background:#111;border-radius:10px;padding:20px;text-align:center">
+    <div style="background:#1a1a1a;border-radius:8px;padding:20px;border:1px solid #333;margin-bottom:10px">
+      <div style="color:var(--o);font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px">▶ LOS ACEREROS</div>
+      <div style="color:#aaa;font-size:12px;margin-bottom:12px">${topicNames[t]||'tema STEM'} · 60 seg · 9:16</div>
+      <div style="display:flex;gap:4px;justify-content:center;align-items:flex-end;height:40px">
+        ${[60,45,70,55,80,65,90,50,75,85].map(h=>`<div style="width:14px;height:${h*0.4}px;background:var(--o);border-radius:2px 2px 0 0;opacity:.7"></div>`).join('')}
+      </div>
+      <div style="color:#666;font-size:11px;margin-top:8px">Waveform de narración generada</div>
+    </div>
+    <div style="color:#666;font-size:12px">Guión + storyboard generados automáticamente con tu prompt</div>
+  </div>`,
+  info:(t)=>`<div style="background:var(--surface);border-radius:10px;padding:14px">
+    <div style="font-size:11px;font-weight:700;color:var(--o);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">INFOGRAFÍA — Los Acereros</div>
+    <div style="font-size:22px;font-weight:800;text-align:center;margin-bottom:12px;color:var(--txt)">${topic==='clima'?'🌡️ +1.2°C desde 1850':topic==='ozono'?'🌐 40 años para sanar':topic==='agua'?'💧 63% en crisis':' 🦋 1M+ especies'}</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${['Causa principal identificada','Impacto directo en México','Solución propuesta por el equipo'].map((l,i)=>`<div style="background:var(--card-bg);border-radius:6px;padding:8px 12px;font-size:12px;border-left:3px solid ${['var(--o)','#1D9E75','#378ADD'][i]};display:flex;gap:8px"><span>${['📌','⚠️','✅'][i]}</span><span>${l}</span></div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:right">Generada con IA · prompts del equipo</div>
+  </div>`,
+  post:(t)=>`<div style="display:flex;gap:10px;align-items:flex-start">
+    <div style="width:120px;height:200px;background:linear-gradient(180deg,#1a1a1a 0%,#2d1a00 100%);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex-shrink:0">
+      <div style="font-size:28px">${topic==='clima'?'🌡️':topic==='ozono'?'🌐':topic==='agua'?'💧':'🦋'}</div>
+      <div style="color:var(--o);font-size:9px;font-weight:800;text-align:center;padding:0 8px;font-family:'Syne',sans-serif">Los Acereros</div>
+      <div style="color:#fff;font-size:8px;text-align:center;padding:0 8px;line-height:1.4">Historia generada por IA con datos reales</div>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">Post para Instagram/TikTok</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px">La IA generó 4 variaciones de slide-stories con los datos analizados. El equipo seleccionó la versión con mayor impacto visual.</div>
+      <div style="display:flex;gap:4px">
+        ${['#AcererosMx','#Horno3xIA','#STEM'].map(h=>`<span style="background:var(--surface);border:0.5px solid var(--border);border-radius:20px;font-size:10px;padding:3px 8px;color:var(--o)">${h}</span>`).join('')}
+      </div>
+    </div>
+  </div>`,
+  narr:(t)=>`<div style="background:var(--surface);border-radius:10px;padding:16px">
+    <div style="font-size:10px;font-weight:700;color:var(--o);text-transform:uppercase;margin-bottom:8px">Narrativa visual · IA-generada</div>
+    <p style="font-size:13px;line-height:1.75;color:var(--txt);font-style:italic;margin-bottom:10px">"Imagina Monterrey en 2045. El termómetro marca 57°C a las 3pm. Las presas están al 0%. Los ríos son polvo. Pero en 2024, en un museo llamado Horno 3, un equipo de estudiantes decidió que el futuro no estaba escrito..."</p>
+    <div style="font-size:11px;color:var(--muted)">380 palabras · 4 ilustraciones IA · editada por el equipo · lista para imprimir y exhibir</div>
+  </div>`
+};
+
+function showFormat(f){
+  chosenFormat=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('sel'));
+  document.getElementById('ft-'+f).classList.add('sel');
+  const pv=document.getElementById('format-preview');
+  pv.innerHTML=`<div class="fp-generating"><div class="typing" style="justify-content:center"><span></span><span></span><span></span></div><div style="margin-top:8px">IA generando previsualización...</div></div>`;
+  setTimeout(()=>{
+    const fn=formatPreviews[f]; pv.innerHTML=fn?fn(topic):'<p>Formato no disponible.</p>';
+    pv.style.animation='none'; void pv.offsetWidth; pv.style.animation='up .3s ease';
+  },700);
+}
+
+function go(n){
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  curPhase=n;
+  for(let i=1;i<=6;i++){
+    const d=document.getElementById('d'+i);
+    if(i<n+1){d.className='dot done';}else if(i===n+1){d.className='dot cur';}else{d.className='dot';}
+  }
+  document.getElementById('steplbl').textContent='Paso '+(n+1)+' de 6';
+  if(n===3){pbStep=0;pbAnswers={data:'',format:'',style:'',audience:'',action:''};promptEvaluated=false;editMode=false;renderPBStep();document.getElementById('btn-eval').style.display='none';document.getElementById('btn-pb-next').style.display='none';document.getElementById('edit-btn-row').style.display='none';document.getElementById('eval-box').className='eval-box';document.getElementById('prompt-display').textContent='Aquí irá tu prompt conforme avances en los pasos...';}
+  if(n===4){showFormat('video');}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pickTopic(t){
+  topic=t;
+  document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('tc-'+t).classList.add('sel');
+  document.getElementById('topic-sel-lbl').textContent='✓ Seleccionaron: '+topicNames[t]+'. ¡Ahora a analizar con IA!';
+  document.getElementById('btn-t').disabled=false;
+}
+
+function askQ(text,key){
+  addMsg(text,'u');
+  addTyping();
+  setTimeout(()=>{
+    removeTyping();
+    const ins=dataInsights[topic];
+    const resp=ins&&ins[key]?ins[key]:'Interesante pregunta. Según los datos más recientes, este tema tiene múltiples aristas que vale la pena explorar en detalle con su equipo.';
+    addMsg(resp,'ai');
+    chatCount++;
+    if(chatCount>=1){
+      const pil=document.getElementById('insight-pill');
+      const it=topicNames[topic]||'este tema';
+      document.getElementById('insight-txt').innerHTML='Con base en el análisis, el mensaje central del equipo es: <strong>"Hay datos urgentes sobre '+it+' que el mundo necesita conocer — y nosotros los vamos a contar."</strong>';
+      pil.classList.add('show');
+      document.getElementById('btn-chat').disabled=false;
+    }
+  },1400);
+}
+
+function sendCustom(){
+  const inp=document.getElementById('custom-q');
+  const q=inp.value.trim();
+  if(!q) return;
+  addMsg(q,'u');
+  inp.value='';
+  addTyping();
+  const tops=customAI[topic]||customAI.clima;
+  const resp=tops[Math.floor(Math.random()*tops.length)];
+  setTimeout(()=>{
+    removeTyping();
+    addMsg(resp,'ai');
+    chatCount++;
+    const pil=document.getElementById('insight-pill');
+    document.getElementById('insight-txt').innerHTML='Con base en tu pregunta personalizada, el equipo identificó: <strong>"'+q.charAt(0).toUpperCase()+q.slice(1)+' — es el ángulo que nadie está contando sobre '+topicNames[topic]+'."</strong>';
+    pil.classList.add('show');
+    document.getElementById('btn-chat').disabled=false;
+  },1400);
+}
+
+function addMsg(text,type){
+  const cb=document.getElementById('chatbox');
+  const el=document.createElement('div');
+  el.className='msg '+type;
+  if(type==='ai') el.innerHTML='<div class="ai-lbl">IA del museo</div>'+text;
+  else el.textContent=text;
+  cb.appendChild(el);
+  cb.scrollTop=cb.scrollHeight;
+}
+function addTyping(){
+  const cb=document.getElementById('chatbox');
+  const el=document.createElement('div');
+  el.className='msg ai';el.id='typing-msg';
+  el.innerHTML='<div class="ai-lbl">IA del museo</div><div class="typing"><span></span><span></span><span></span></div>';
+  cb.appendChild(el);cb.scrollTop=cb.scrollHeight;
+}
+function removeTyping(){const el=document.getElementById('typing-msg');if(el)el.remove();}
+
+function rate(n){
+  starRating=n;
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+
+function submitSurvey(){
+  const s1=document.getElementById('s1').value,s2=document.getElementById('s2').value;
+  if(!s1||!s2){alert('Completa al menos las primeras 2 preguntas para continuar.');return;}
+  go(6);
+  const score=Math.floor(75+Math.random()*22);
+  const won=score>=89;
+  document.getElementById('trophy-ico').textContent=won?'🏆':'💪';
+  document.getElementById('res-h').textContent=won?'¡Ganaron el Hall of Fame!':'¡Gran trabajo, equipo!';
+  document.getElementById('res-sub').textContent=won
+    ?'El jurado evaluó '+Math.floor(18+Math.random()*10)+' equipos este mes. Los Acereros quedaron en 1er lugar con '+score+'/100 puntos.'
+    :'Obtuvieron '+score+'/100 puntos, quedando en el top 45% de equipos. ¡Vuelvan el próximo mes para intentarlo de nuevo!';
+  
+  const criteria=[
+    {n:'Claridad del mensaje',v:Math.floor(score*(0.92+Math.random()*.1))},
+    {n:'Uso de datos STEM',v:Math.floor(score*(0.88+Math.random()*.12))},
+    {n:'Creatividad del prompt',v:Math.floor(score*(0.95+Math.random()*.06))},
+    {n:'Impacto visual',v:Math.floor(score*(0.85+Math.random()*.15))}
+  ];
+  
+  let html='<div class="score-grid">';
+  criteria.forEach(c=>{
+    html+=`<div class="sc-card"><div class="sc-name">${c.n}</div><div class="sc-val" style="color:${c.v>=85?'#1D9E75':c.v>=70?'var(--o)':'#E24B4A'}">${Math.min(c.v,100)}</div><div class="sc-bar-w"><div class="sc-bar" data-w="${Math.min(c.v,100)}%" style="width:0%"></div></div></div>`;
+  });
+  html+='</div>';
+
+  if(won){
+    html+=`<div class="detail-block"><div class="db-label">¿Por qué ganaron?</div>
+      <div class="detail-item"><span class="di-icon">🎯</span><div>Su prompt fue el más específico del mes: incluyeron datos exactos, estilo visual definido y una audiencia concreta. La IA generó contenido de mayor calidad que los demás equipos.</div></div>
+      <div class="detail-item"><span class="di-icon">📊</span><div>La elección de datos de impacto local (Monterrey / México) hizo que el contenido resonara más con el jurado que proyectos con datos globales genéricos.</div></div>
+      <div class="detail-item"><span class="di-icon">✏️</span><div>El equipo editó el prompt final manualmente, lo que le dio un toque personal que la IA sola no puede lograr.</div></div>
+    </div>
+    <div class="hof-box"><div class="hof-lbl">HALL OF FAME — HORNO 3</div>
+      <div class="hof-screen">
+        <p>▶ Proyecto: Los Acereros — exhibiéndose ahora</p>
+        <p style="color:#aaa;font-size:11px">Pantalla principal · Sala de exhibición · Mes: Abril 2025</p>
+      </div>
+    </div>
+    <div class="ticket"><div class="ticket-ico">🎫</div><div class="ticket-txt"><strong>×2 entradas gratuitas por integrante</strong>Cada miembro del equipo recibe 2 entradas para volver al museo y ver su proyecto en la pantalla grande del Hall of Fame.</div></div>`;
+  } else {
+    html+=`<div class="detail-block"><div class="db-label">¿Qué pueden mejorar para la próxima?</div>
+      <div class="detail-item"><span class="di-icon">📊</span><div><strong>Datos más específicos:</strong> Los proyectos ganadores usaron cifras exactas y locales (Nuevo León, Monterrey) en lugar de estadísticas globales. Dato local = mayor impacto emocional en el jurado.</div></div>
+      <div class="detail-item"><span class="di-icon">🎨</span><div><strong>Estilo visual más definido:</strong> Los mejores prompts describían colores exactos, tipografía, composición. En vez de "estilo urgente", prueba: "fondo negro, texto naranja neón, datos en formato gigante como un ticker de bolsa".</div></div>
+      <div class="detail-item"><span class="di-icon">📣</span><div><strong>Llamada a acción concreta:</strong> El jurado prefiere proyectos que invitan a una acción específica y medible. En vez de "concienciar", usa: "Reto: 7 días sin carne roja → comparte con #Acereros7Días".</div></div>
+      <div class="detail-item"><span class="di-icon">✏️</span><div><strong>Edita tu prompt:</strong> Los equipos que modificaron manualmente el prompt generado superaron consistentemente a los que lo dejaron como estaba. La IA + criterio humano siempre gana a solo la IA.</div></div>
+    </div>
+    <div class="no-hof">No llegaron al Hall of Fame este mes, pero su proyecto se exhibirá digitalmente en la plataforma del museo por 30 días. ¡El próximo mes empieza el 1ro y ya saben qué mejorar! 🔥</div>`;
+  }
+  
+  html+=`<div style="margin-bottom:6px">`;
+  if(won){html+=`<span class="badge winner">Hall of Fame</span><span class="badge gold">Mejor equipo</span>`;}
+  html+=`<span class="badge info">Proyecto subido</span><span class="badge info">Encuesta completada</span></div>`;
+  
+  document.getElementById('res-body').innerHTML=html;
+  setTimeout(()=>{
+    document.querySelectorAll('.sc-bar').forEach(b=>{b.style.width=b.dataset.w;});
+  },400);
+}
+
+function resetAll(){
+  topic=null;chatCount=0;starRating=0;pbStep=0;pbAnswers={data:'',format:'',style:'',audience:'',action:''};promptEvaluated=false;editMode=false;chosenFormat='video';
+  document.getElementById('chatbox').innerHTML='<div class="msg ai"><div class="ai-lbl">IA del museo</div>Hola equipo, estoy lista para analizar los datos con ustedes. ¿Qué quieren explorar?</div>';
+  document.getElementById('insight-pill').classList.remove('show');
+  document.getElementById('topic-sel-lbl').textContent='Toca un tema para seleccionarlo.';
+  document.getElementById('btn-t').disabled=true;
+  document.querySelectorAll('.topic-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('s1').value='';document.getElementById('s2').value='';document.getElementById('s3').value='';
+  document.querySelectorAll('.star').forEach(s=>s.classList.remove('on'));
+  go(0);
+  document.getElementById('steplbl').textContent='Paso 1 de 6';
+}
+</script>

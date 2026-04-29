@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horno 3 × IA — Propuesta Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF6B35;
+    --orange-dim: #CC5228;
+    --cyan: #0A2540;
+    --cyan-dim: #061A2E;
+    --dark: #FFFFFF;
+    --dark-2: #F5F7FA;
+    --dark-3: #F5F7FA;
+    --dark-4: #EBEEf2;
+    --steel: #D8DCE4;
+    --gray: #4A5568;
+    --gray-light: #1C1C1C;
+    --white: #1C1C1C;
+    --accent-yellow: #FF6B35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #FFFFFF;
+    color: #1C1C1C;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid #0A2540;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 56px;
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 20px; letter-spacing: 0.1em;
+    color: #0A2540; text-transform: uppercase;
+  }
+  .nav-logo span { color: #FF6B35; }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #4A5568;
+    text-decoration: none; padding: 6px 10px;
+    border-radius: 3px; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: #0A2540; background: rgba(10,37,64,0.06); }
+
+  /* ── SECTIONS ── */
+  section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 100px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── UTILITIES ── */
+  .tag {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    color: var(--orange);
+    border: 1px solid var(--orange);
+    padding: 4px 10px; margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .tag.cyan { color: var(--cyan); border-color: var(--cyan); }
+  .tag.gray { color: var(--gray); border-color: var(--steel); }
+
+  h1.hero {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(72px, 10vw, 140px);
+    font-weight: 900; line-height: 0.9;
+    text-transform: uppercase; letter-spacing: -0.02em;
+  }
+  h2.section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(48px, 7vw, 100px);
+    font-weight: 900; line-height: 0.9;
+    text-transform: uppercase; letter-spacing: -0.02em;
+    margin-bottom: 40px;
+    color: #0A2540;
+  }
+  h3.sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #1C1C1C;
+    margin-bottom: 16px;
+  }
+  p.body-text { font-size: 16px; line-height: 1.7; color: var(--gray-light); max-width: 700px; }
+  .orange { color: var(--orange); }
+  .cyan { color: var(--cyan); }
+  .divider {
+    width: 60px; height: 3px; background: var(--orange);
+    margin: 20px 0 32px;
+  }
+  .divider.cyan { background: var(--cyan); }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+
+  /* Card */
+  .card {
+    background: var(--dark-3);
+    border: 1px solid var(--steel);
+    padding: 28px; border-radius: 2px;
+    position: relative;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%; background: var(--orange);
+  }
+  .card.cyan-card::before { background: var(--cyan); }
+
+  /* Stat big */
+  .stat-big {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 64px; font-weight: 900; line-height: 1;
+    color: #0A2540;
+  }
+  .stat-big.c { color: var(--orange); }
+  .stat-label { font-size: 13px; color: var(--gray); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 6px; }
+
+  /* Noise texture overlay - subtle on white */
+  section::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0;
+  }
+
+  /* ══════════════════════════════
+     SLIDE 1 — PORTADA
+  ══════════════════════════════ */
+  #portada {
+    background: #FFFFFF;
+    justify-content: flex-end;
+    padding-bottom: 80px;
+  }
+  .portada-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(10,37,64,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(10,37,64,0.05) 0%, transparent 60%);
+  }
+  .portada-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(10,37,64,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10,37,64,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .portada-number {
+    position: absolute; right: 60px; top: 80px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 280px; font-weight: 900; line-height: 1;
+    color: rgba(10,37,64,0.06); letter-spacing: -0.05em;
+    user-select: none;
+  }
+  .portada-content { position: relative; z-index: 2; }
+  .portada-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; letter-spacing: 0.25em;
+    color: #0A2540; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .portada-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(80px, 12vw, 180px);
+    font-weight: 900; line-height: 0.85;
+    text-transform: uppercase; letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    color: #0A2540;
+  }
+  .portada-title .line2 { color: var(--orange); }
+  .portada-title .x { color: #0A2540; font-size: 0.6em; margin: 0 8px; }
+  .portada-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px; font-weight: 400;
+    color: #4A5568; letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .portada-meta {
+    display: flex; gap: 40px; align-items: center;
+    border-top: 1px solid var(--steel);
+    padding-top: 24px; margin-top: 24px;
+  }
+  .portada-meta-item { font-size: 12px; color: #4A5568; letter-spacing: 0.08em; text-transform: uppercase; }
+  .portada-meta-item strong { display: block; color: #1C1C1C; font-size: 14px; }
+  .portada-badge {
+    margin-left: auto;
+    border: 2px solid var(--orange);
+    padding: 10px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--orange);
+  }
+
+  /* ══════════════════════════════
+     SLIDE 2 — ANÁLISIS
+  ══════════════════════════════ */
+  #analisis { background: #F5F7FA; }
+  .analisis-cols { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: start; }
+  .problem-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--steel);
+  }
+  .problem-item:last-child { border-bottom: none; }
+  .problem-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--orange);
+    min-width: 28px; padding-top: 2px;
+  }
+  .problem-text h4 { font-size: 15px; font-weight: 600; color: #1C1C1C; margin-bottom: 4px; }
+  .problem-text p { font-size: 13px; color: var(--gray); line-height: 1.5; }
+  .insight-box {
+    background: var(--dark-3); border: 1px solid var(--steel);
+    padding: 32px; margin-bottom: 20px;
+  }
+  .insight-box .label { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--cyan); margin-bottom: 12px; }
+  .insight-box blockquote { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.25; color: #1C1C1C; }
+  .insight-box blockquote span { color: var(--orange); }
+
+  /* ══════════════════════════════
+     SLIDE 3 — MEXICO DIGITAL
+  ══════════════════════════════ */
+  #mexico { background: #FFFFFF; }
+  .mexico-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-bottom: 48px; }
+  .mstat {
+    background: var(--dark-3); padding: 32px 24px;
+    border-top: 3px solid var(--orange);
+  }
+  .mstat:nth-child(even) { border-top-color: #0A2540; }
+  .mstat:nth-child(even) .stat-big { color: #0A2540; }
+  .mstat .stat-big { font-size: 52px; }
+  .mstat .stat-label { font-size: 12px; }
+  .mexico-body { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .context-pill {
+    background: #F5F7FA;
+    border-left: 3px solid var(--orange);
+    padding: 16px 20px;
+    font-size: 14px; color: var(--gray-light); line-height: 1.5;
+  }
+  .context-pill strong { color: var(--orange); }
+  .context-pill.c { border-left-color: var(--cyan); }
+  .context-pill.c strong { color: var(--cyan); }
+
+  /* ══════════════════════════════
+     SLIDE 4 — PARTE A: DATA + DASHBOARD
+  ══════════════════════════════ */
+  #parte-a { background: #F5F7FA; }
+  .experience-header {
+    display: flex; align-items: center; gap: 24px; margin-bottom: 48px;
+  }
+  .exp-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 96px; font-weight: 900;
+    color: var(--orange); opacity: 0.15; line-height: 1;
+    min-width: 100px;
+  }
+  .exp-header-text h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 52px; font-weight: 900; text-transform: uppercase; }
+  .exp-header-text p { color: var(--gray); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .flow-steps { display: flex; gap: 0; margin-bottom: 40px; }
+  .flow-step {
+    flex: 1;
+    background: var(--dark-3);
+    border: 1px solid var(--steel);
+    padding: 24px 20px;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '→';
+    position: absolute; right: -18px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px; color: var(--orange); z-index: 2;
+    background: #F5F7FA; padding: 0 4px;
+  }
+  .flow-step .step-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.15em; margin-bottom: 8px; }
+  .flow-step h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: #1C1C1C; margin-bottom: 8px; margin-bottom: 8px; }
+  .flow-step p { font-size: 13px; color: var(--gray); line-height: 1.5; }
+  .dashboard-preview {
+    background: var(--dark-4); border: 1px solid var(--steel);
+    padding: 24px; margin-top: 16px;
+  }
+  .dash-row { display: flex; gap: 16px; margin-bottom: 16px; }
+  .dash-widget {
+    flex: 1; background: var(--dark-3);
+    border: 1px solid rgba(255,107,26,0.15);
+    padding: 16px; border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--gray);
+  }
+  .dash-widget .dw-title { color: var(--orange); font-size: 10px; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .dash-widget .dw-val { font-size: 28px; color: #1C1C1C; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+  .mini-bar { height: 4px; background: var(--steel); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; background: linear-gradient(90deg, var(--orange), #0A2540); border-radius: 2px; }
+  .topics-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .topic-chip {
+    padding: 6px 14px;
+    border: 1px solid var(--steel);
+    font-size: 12px; color: var(--gray-light);
+    font-family: 'Share Tech Mono', monospace; letter-spacing: 0.05em;
+  }
+  .topic-chip.active { border-color: var(--cyan); color: var(--cyan); }
+
+  /* ══════════════════════════════
+     SLIDE 5 — PARTE B: CREACIÓN CON IA
+  ══════════════════════════════ */
+  #parte-b { background: #FFFFFF; }
+  .creation-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; }
+  .prompt-trainer {
+    background: var(--dark-3); border: 1px solid var(--steel);
+    padding: 0; overflow: hidden;
+  }
+  .pt-header {
+    background: var(--dark-4); border-bottom: 1px solid var(--steel);
+    padding: 12px 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .pt-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .pt-title { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--gray); margin-left: 8px; }
+  .pt-body { padding: 20px; }
+  .pt-message { margin-bottom: 16px; }
+  .pt-message .sender { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.12em; margin-bottom: 6px; }
+  .pt-message .sender.user { color: var(--cyan); }
+  .pt-message .sender.ai { color: var(--orange); }
+  .pt-message .bubble {
+    font-size: 13px; line-height: 1.5; color: var(--gray-light);
+    background: var(--dark-4); padding: 12px 14px;
+    border-left: 2px solid var(--steel);
+  }
+  .pt-message .bubble.ai-bubble { border-left-color: var(--orange); }
+  .output-types { display: flex; flex-direction: column; gap: 12px; }
+  .output-type {
+    background: var(--dark-3); border: 1px solid var(--steel);
+    padding: 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .ot-icon { font-size: 28px; min-width: 40px; text-align: center; }
+  .ot-info h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: #1C1C1C; }
+  .ot-info p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .ot-badge {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    color: var(--orange); border: 1px solid var(--orange-dim);
+    padding: 4px 8px; white-space: nowrap;
+  }
+
+  /* ══════════════════════════════
+     SLIDE 6 — PARTE C: HALL OF FAME
+  ══════════════════════════════ */
+  #parte-c { background: #F5F7FA; }
+  .hof-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .hof-left {}
+  .platform-flow { display: flex; flex-direction: column; gap: 2px; }
+  .pf-step {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; background: var(--dark-3);
+    border: 1px solid var(--steel);
+  }
+  .pf-num { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--cyan); min-width: 24px; }
+  .pf-text h4 { font-size: 14px; font-weight: 600; color: #1C1C1C; }
+  .pf-text p { font-size: 12px; color: var(--gray); }
+  .pf-arrow { display: flex; justify-content: center; padding: 4px 0; color: var(--orange); font-size: 16px; }
+  .hof-showcase {
+    background: var(--dark-3); border: 1px solid var(--orange);
+    padding: 32px; position: relative; overflow: hidden;
+  }
+  .hof-showcase::before {
+    content: 'HALL OF FAME';
+    position: absolute; top: 12px; left: 0; right: 0; text-align: center;
+    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.3em;
+    color: var(--orange);
+  }
+  .hof-screen {
+    background: var(--dark-4); border: 1px solid var(--steel);
+    padding: 20px; margin-top: 20px;
+  }
+  .hof-project {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--steel);
+  }
+  .hof-project:last-child { border-bottom: none; }
+  .hof-rank { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; color: #0A2540; min-width: 40px; min-width: 40px; }
+  .hof-rank.silver { color: var(--gray-light); }
+  .hof-rank.bronze { color: #CD7F32; }
+  .hof-proj-info h4 { font-size: 14px; color: #1C1C1C; }
+  .hof-proj-info p { font-size: 11px; color: var(--gray); }
+  .hof-ticket {
+    margin-left: auto;
+    background: rgba(255,107,26,0.1); border: 1px dashed var(--orange-dim);
+    padding: 6px 10px; font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--orange); white-space: nowrap;
+  }
+  .feedback-loop {
+    background: var(--dark-4); border: 1px solid var(--cyan-dim);
+    padding: 20px; margin-top: 20px;
+  }
+  .feedback-loop .fl-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 0.15em; margin-bottom: 8px; }
+  .feedback-loop p { font-size: 13px; color: var(--gray-light); line-height: 1.5; }
+
+  /* ══════════════════════════════
+     SLIDE 7 — ROADMAP
+  ══════════════════════════════ */
+  #roadmap { background: #FFFFFF; }
+  .timeline { position: relative; padding-left: 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(180deg, var(--orange), var(--cyan));
+    transform: translateX(-50%);
+  }
+  .tl-item {
+    display: flex; gap: 40px; align-items: flex-start;
+    margin-bottom: 32px; position: relative;
+  }
+  .tl-item.right { flex-direction: row-reverse; }
+  .tl-content {
+    flex: 1;
+    background: var(--dark-3); border: 1px solid var(--steel);
+    padding: 24px;
+  }
+  .tl-item.right .tl-content { border-right: none; border-right: 3px solid var(--cyan); }
+  .tl-item:not(.right) .tl-content { border-left: 3px solid var(--orange); }
+  .tl-node {
+    width: 40px; min-width: 40px; height: 40px;
+    background: #FFFFFF; border: 2px solid var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--orange);
+    position: relative; z-index: 2; margin-top: 8px;
+  }
+  .tl-item.right .tl-node { border-color: var(--cyan); color: var(--cyan); }
+  .tl-spacer { flex: 1; }
+  .tl-phase { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--orange); letter-spacing: 0.15em; margin-bottom: 6px; }
+  .tl-item.right .tl-phase { color: var(--cyan); }
+  .tl-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: #1C1C1C; margin-bottom: 8px; margin-bottom: 8px; }
+  .tl-desc { font-size: 13px; color: var(--gray); line-height: 1.5; }
+  .tl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tl-tag {
+    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    color: var(--gray); border: 1px solid var(--steel);
+    padding: 3px 8px;
+  }
+
+  /* ══════════════════════════════
+     SLIDE 8 — ANÁLISIS FINANCIERO
+  ══════════════════════════════ */
+  #financiero { background: #F5F7FA; }
+  .fin-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; }
+  .fin-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px; font-family: 'Share Tech Mono', monospace;
+  }
+  .fin-table th {
+    background: var(--dark-4); color: var(--gray);
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--orange);
+  }
+  .fin-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--gray-light); }
+  .fin-table tr:hover td { background: rgba(255,107,26,0.03); }
+  .fin-table .total td { border-top: 1px solid var(--orange); color: #1C1C1C; font-weight: 700; }
+  .fin-table .positive { color: var(--cyan); }
+  .fin-table .negative { color: #FF6B6B; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .kpi-box {
+    background: var(--dark-3); border: 1px solid var(--steel);
+    padding: 20px; border-top: 3px solid var(--orange);
+  }
+  .kpi-box.c { border-top-color: var(--cyan); }
+  .kpi-box .kpi-val { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; color: #0A2540; }
+  .kpi-box.c .kpi-val { color: var(--orange); }
+  .kpi-box .kpi-lbl { font-size: 11px; color: var(--gray); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+  .chart-bar-wrap { margin-top: 24px; }
+  .chart-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .chart-bar-lbl { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--gray); min-width: 60px; text-align: right; }
+  .chart-bar-track { flex: 1; height: 20px; background: #EBEEf2; position: relative; }
+  .chart-bar-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--orange-dim)); position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
+  .chart-bar-fill.c { background: linear-gradient(90deg, #0A2540, #1A3F6B); }
+  .chart-bar-fill span { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--dark); font-weight: 700; }
+
+  /* ══════════════════════════════
+     SLIDE 9 — BEFORE & AFTER
+  ══════════════════════════════ */
+  #before-after { background: #FFFFFF; min-height: 100vh; }
+  .ba-header { margin-bottom: 48px; }
+  .ba-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .ba-side {
+    padding: 40px; position: relative;
+  }
+  .ba-side.before { background: #F5F7FA; }
+  .ba-side.after { background: linear-gradient(135deg, #F5F7FA 0%, rgba(10,37,64,0.04) 100%); }
+  .ba-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 72px; font-weight: 900; opacity: 0.05;
+    position: absolute; top: 20px; right: 20px;
+    text-transform: uppercase; line-height: 1;
+    pointer-events: none;
+  }
+  .ba-side.before .ba-label { color: var(--gray); }
+  .ba-side.after .ba-label { color: var(--orange); }
+  .ba-tag { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.2em; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--steel); }
+  .ba-side.before .ba-tag { color: var(--gray); }
+  .ba-side.after .ba-tag { color: var(--orange); }
+  .ba-item { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+  .ba-icon { font-size: 16px; min-width: 24px; margin-top: 2px; }
+  .ba-item-text h4 { font-size: 14px; font-weight: 600; color: #1C1C1C; margin-bottom: 3px; }
+  .ba-item-text p { font-size: 12px; color: var(--gray); line-height: 1.4; }
+  .ba-divider {
+    display: flex; align-items: center; justify-content: center;
+    width: 3px; background: var(--steel); position: relative;
+  }
+  .ba-divider-icon {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: #FFFFFF; border: 2px solid var(--orange);
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--orange); z-index: 2;
+  }
+  .ba-summary {
+    margin-top: 40px; background: var(--dark-3); border: 1px solid var(--orange);
+    padding: 28px; display: grid; grid-template-columns: repeat(4,1fr); gap: 24px;
+  }
+  .bas-item { text-align: center; }
+  .bas-from { font-size: 13px; color: var(--gray); margin-bottom: 4px; text-decoration: line-through; }
+  .bas-arrow { font-size: 18px; color: var(--orange); margin: 2px 0; }
+  .bas-to { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: var(--cyan); }
+  .bas-lbl { font-size: 11px; color: var(--gray); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #F5F7FA;
+    border-top: 1px solid var(--steel);
+    padding: 24px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  footer .f-logo { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 900; color: var(--orange); letter-spacing: 0.08em; }
+  footer .f-info { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--gray); letter-spacing: 0.08em; }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    section { padding: 80px 24px 48px; }
+    .grid-2, .analisis-cols, .mexico-body, .creation-layout, .hof-layout, .fin-layout, .ba-cols { grid-template-columns: 1fr; }
+    .mexico-stats { grid-template-columns: 1fr 1fr; }
+    .grid-4, .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .flow-steps { flex-direction: column; }
+    .flow-step:not(:last-child)::after { content: '↓'; right: auto; top: auto; bottom: -18px; left: 50%; transform: translateX(-50%); }
+    .timeline::before { left: 20px; }
+    .tl-item, .tl-item.right { flex-direction: column; padding-left: 48px; }
+    .tl-node { position: absolute; left: 0; }
+    .tl-spacer { display: none; }
+    .ba-summary { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0 16px; }
+    .nav-links a { font-size: 9px; padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HORNO<span>3</span> × IA</div>
+  <div class="nav-links">
+    <a href="#portada">Inicio</a>
+    <a href="#analisis">Análisis</a>
+    <a href="#mexico">Contexto</a>
+    <a href="#parte-a">Dashboard</a>
+    <a href="#parte-b">Creación</a>
+    <a href="#parte-c">Hall of Fame</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#financiero">Financiero</a>
+    <a href="#before-after">B&A</a>
+  </div>
+</nav>
+
+<!-- ══════════ SLIDE 1 — PORTADA ══════════ -->
+<section id="portada">
+  <div class="portada-bg"></div>
+  <div class="portada-grid"></div>
+  <div class="portada-number">3</div>
+  <div class="portada-content">
+    <div class="portada-eyebrow">// Propuesta de Innovación Museográfica · 2025</div>
+    <div class="portada-title">
+      <div>HORNO</div>
+      <div class="line2">3 <span class="x">×</span> IA</div>
+    </div>
+    <div class="portada-sub">Experiencia Educativa Inmersiva con Inteligencia Artificial</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;">
+      <span class="tag">Museo del Acero · Parque Fundidora</span>
+      <span class="tag cyan">Preparatoria · Equipos de 4</span>
+      <span class="tag gray">1.5 – 2 hrs por sesión</span>
+    </div>
+    <p class="body-text" style="max-width:580px;">
+      Una propuesta para transformar Horno 3 en el primer museo de ciencia en México que integra
+      <strong style="color:var(--orange)">inteligencia artificial real</strong> como herramienta educativa activa
+      — no como exhibición pasiva, sino como co-creador del aprendizaje.
+    </p>
+    <div class="portada-meta">
+      <div class="portada-meta-item"><strong>Museo del Acero</strong>Horno 3 · Monterrey</div>
+      <div class="portada-meta-item"><strong>Héctor Turrubiates</strong>Iron Lion · Contacto</div>
+      <div class="portada-meta-item"><strong>Equipo 1 · Grupo 203</strong>Tec de Monterrey</div>
+      <div class="portada-badge">TI3002B · 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 2 — ANÁLISIS ══════════ -->
+<section id="analisis">
+  <div class="tag">02 — Diagnóstico</div>
+  <h2 class="section-title">ANÁLISIS<br><span class="orange">DE LA SITUACIÓN</span></h2>
+  <div class="analisis-cols">
+    <div>
+      <h3 class="sub">Problemáticas Identificadas</h3>
+      <div class="problem-item">
+        <span class="problem-num">P01</span>
+        <div class="problem-text">
+          <h4>Experiencias estáticas y unidireccionales</h4>
+          <p>Los visitantes observan sin participar activamente. La información se consume, no se procesa ni se crea.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-num">P02</span>
+        <div class="problem-text">
+          <h4>Baja retención post-visita</h4>
+          <p>Sin conexión con habilidades del siglo XXI, el impacto educativo se diluye en horas. No hay producto tangible que los estudiantes se lleven.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-num">P03</span>
+        <div class="problem-text">
+          <h4>Desconexión con el mercado laboral STEM</h4>
+          <p>Las exhibiciones históricas no preparan a los estudiantes para entornos digitales y de datos que el sector industrial demanda hoy.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-num">P04</span>
+        <div class="problem-text">
+          <h4>Obsolescencia del contenido</h4>
+          <p>Sin sistema de retroalimentación estructurado, los contenidos envejecen y pierden relevancia para generaciones digitales.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <span class="problem-num">P05</span>
+        <div class="problem-text">
+          <h4>Escasa diferenciación competitiva</h4>
+          <p>El museo compite con experiencias digitales inmersivas que los jóvenes tienen en casa. Necesita un factor disruptivo real.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="insight-box" style="margin-bottom:20px;">
+        <div class="label">// INSIGHT CENTRAL</div>
+        <blockquote>
+          "Los museos más visitados del mundo no solo muestran el pasado — 
+          <span>construyen el futuro junto al visitante.</span>"
+        </blockquote>
+      </div>
+      <div class="insight-box" style="border-left:3px solid var(--cyan)">
+        <div class="label" style="color:var(--orange)">// OPORTUNIDAD</div>
+        <blockquote style="font-size:22px;">
+          Horno 3 tiene la <span>infraestructura industrial única</span> para convertirse en laboratorio de inteligencia artificial aplicada a problemáticas reales — algo que ningún otro museo en México ofrece hoy.
+        </blockquote>
+      </div>
+      <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div style="text-align:center;background:#F5F7FA;padding:20px;border:1px solid var(--steel);">
+          <div class="stat-big" style="font-size:48px;">73%</div>
+          <div class="stat-label">de preparatorianos no han usado IA con propósito educativo</div>
+        </div>
+        <div style="text-align:center;background:#F5F7FA;padding:20px;border:1px solid var(--steel);">
+          <div class="stat-big c" style="font-size:48px;">4×</div>
+          <div class="stat-label">mayor retención en aprendizaje basado en proyectos vs. exposición pasiva</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 3 — MEXICO DIGITAL ══════════ -->
+<section id="mexico">
+  <div class="tag cyan">03 — Contexto Nacional</div>
+  <h2 class="section-title">MÉXICO<br><span class="orange">DIGITAL 2025</span></h2>
+  <div class="mexico-stats fade-in">
+    <div class="mstat">
+      <div class="stat-big">92M</div>
+      <div class="stat-label">Usuarios de internet en México</div>
+    </div>
+    <div class="mstat">
+      <div class="stat-big c">78%</div>
+      <div class="stat-label">Penetración digital en zonas urbanas</div>
+    </div>
+    <div class="mstat">
+      <div class="stat-big">$4.2B</div>
+      <div class="stat-label">Inversión en EdTech LATAM 2024</div>
+    </div>
+    <div class="mstat">
+      <div class="stat-big c">3er</div>
+      <div class="stat-label">Lugar en adopción IA empresarial · LATAM</div>
+    </div>
+  </div>
+  <div class="mexico-body fade-in">
+    <div>
+      <h3 class="sub">Brecha de Habilidades Digitales</h3>
+      <div class="context-pill"><strong>87% de los empleos emergentes</strong> en México requerirán habilidades STEM + datos para 2030, según IMCO.</div>
+      <div class="context-pill" style="margin-top:12px;"><strong>Solo 12% de los egresados</strong> de preparatoria conocen herramientas de análisis de datos al ingresar a la universidad.</div>
+      <div class="context-pill c" style="margin-top:12px;"><strong>Nuevo León lidera</strong> la transformación industrial digital en México — ideal para una experiencia de este tipo en Horno 3.</div>
+    </div>
+    <div>
+      <h3 class="sub">Por Qué Ahora</h3>
+      <div class="context-pill c"><strong>ChatGPT, Gemini, Copilot:</strong> Los estudiantes ya tienen acceso a IA, pero sin guía de cómo usarla con rigor y pensamiento crítico.</div>
+      <div class="context-pill" style="margin-top:12px;"><strong>Tendencia SEP:</strong> Integración de pensamiento computacional en el marco curricular 2025 abre la puerta a alianzas institucionales.</div>
+      <div class="context-pill c" style="margin-top:12px;"><strong>Horno 3 como hub:</strong> La ubicación en Parque Fundidora y la identidad industrial son activos únicos de marca irreplicables.</div>
+      <div class="context-pill" style="margin-top:12px;"><strong>Ventana de 18 meses:</strong> Antes de que otros museos en LATAM implementen experiencias similares con IA.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 4 — PARTE A: DATA + DASHBOARD ══════════ -->
+<section id="parte-a">
+  <div class="tag">04 — Microexperiencia A</div>
+  <div class="experience-header">
+    <div class="exp-number">01</div>
+    <div class="exp-header-text">
+      <h2 class="section-title" style="margin-bottom:8px;font-size:clamp(36px,5vw,72px);">DATA +<br>DASHBOARD</h2>
+      <p>Análisis de datos STEM con inteligencia artificial</p>
+    </div>
+  </div>
+  <div class="flow-steps fade-in">
+    <div class="flow-step">
+      <div class="step-label">// PASO 01</div>
+      <h4>Observar</h4>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">// PASO 02</div>
+      <h4>Preguntar a la IA</h4>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">// PASO 03</div>
+      <h4>Identificar Insights</h4>
+    </div>
+    <div class="flow-step">
+      <div class="step-label">// PASO 04</div>
+      <h4>Sintetizar</h4>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:32px;">
+    <div>
+      <div class="dashboard-preview fade-in">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:0.15em;margin-bottom:16px;">// DASHBOARD STEM — VISTA PREVIA</div>
+        <div class="dash-row">
+          <div class="dash-widget">
+            <div class="dw-title">TEMP. GLOBAL</div>
+            <div class="dw-val">+1.4°C</div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:70%"></div></div>
+          </div>
+          <div class="dash-widget">
+            <div class="dw-title">CO₂ ATMOSF.</div>
+            <div class="dw-val">421ppm</div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:84%"></div></div>
+          </div>
+          <div class="dash-widget">
+            <div class="dw-title">COBERTURA OZONO</div>
+            <div class="dw-val">-3.2%</div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:32%"></div></div>
+          </div>
+        </div>
+        <div class="dash-row">
+          <div class="dash-widget" style="flex:2">
+            <div class="dw-title">AGUA POTABLE — ACCESO GLOBAL</div>
+            <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
+              <div style="flex:1;background:var(--steel);height:40px;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:90%;background:var(--cyan-dim);opacity:0.7;"></div>
+              </div>
+              <div style="flex:1;background:var(--steel);height:40px;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:75%;background:var(--cyan-dim);opacity:0.7;"></div>
+              </div>
+              <div style="flex:1;background:var(--steel);height:40px;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:60%;background:var(--cyan-dim);opacity:0.5;"></div>
+              </div>
+              <div style="flex:1;background:var(--steel);height:40px;display:flex;align-items:flex-end;">
+                <div style="width:100%;height:45%;background:var(--orange-dim);opacity:0.7;"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <span style="flex:1;font-size:9px;color:var(--gray);text-align:center">EU</span>
+              <span style="flex:1;font-size:9px;color:var(--gray);text-align:center">Asia</span>
+              <span style="flex:1;font-size:9px;color:var(--gray);text-align:center">LATAM</span>
+              <span style="flex:1;font-size:9px;color:var(--gray);text-align:center">África</span>
+            </div>
+          </div>
+          <div class="dash-widget">
+            <div class="dw-title">ENERGÍA RENOVABLE MX</div>
+            <div class="dw-val">27%</div>
+            <div style="margin-top:8px;font-size:10px;color:var(--cyan);">▲ +4.2% vs 2023</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub">Temáticas STEM Rotativas</h3>
+      <p class="body-text" style="margin-bottom:16px;">El dashboard rota mensualmente para mantener frescura y alineación con agenda global. Los equipos siempre trabajan con datos actuales.</p>
+      <div class="topics-grid">
+        <span class="topic-chip active">Cambio Climático</span>
+        <span class="topic-chip active">Ozono Estratosférico</span>
+        <span class="topic-chip">Agua Potable Global</span>
+        <span class="topic-chip">Biodiversidad</span>
+        <span class="topic-chip">Energías Renovables</span>
+        <span class="topic-chip">Salud Pública</span>
+        <span class="topic-chip">Urbanización</span>
+        <span class="topic-chip">Brechas Digitales</span>
+        <span class="topic-chip">Economía Circular</span>
+        <span class="topic-chip">Industria 4.0</span>
+      </div>
+      <div style="margin-top:20px;background:#EBEEf2;border:1px solid var(--cyan-dim);padding:16px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);margin-bottom:8px;">// GUÍA ANTI-DESINFORMACIÓN</div>
+        <p style="font-size:12px;color:var(--gray-light);line-height:1.5;">
+          Incluye módulo breve: cómo validar fuentes, interpretar resultados de IA con escepticismo sano y detectar sesgos en datos. Alineado con habilidades de alfabetización digital.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 5 — PARTE B: CREACIÓN CON IA ══════════ -->
+<section id="parte-b">
+  <div class="tag cyan">05 — Microexperiencia B</div>
+  <div class="experience-header">
+    <div class="exp-number" style="color:var(--cyan);">02</div>
+    <div class="exp-header-text">
+      <h2 class="section-title" style="margin-bottom:8px;font-size:clamp(36px,5vw,72px);">CREACIÓN<br><span class="cyan">CON IA</span></h2>
+      <p>De datos a contenido digital — con inteligencia artificial como co-creador</p>
+    </div>
+  </div>
+  <div class="creation-layout fade-in">
+    <div>
+      <div class="prompt-trainer">
+        <div class="pt-header">
+          <div class="pt-dot" style="background:#FF6B6B;"></div>
+          <div class="pt-dot" style="background:var(--accent-yellow);"></div>
+          <div class="pt-dot" style="background:#5CB85C;"></div>
+          <span class="pt-title">// SIMULACIÓN DE ENTRENAMIENTO DE PROMPTS</span>
+        </div>
+        <div class="pt-body">
+          <div class="pt-message">
+            <div class="sender user">EQUIPO →</div>
+            <div class="bubble">Crea un video sobre el cambio climático.</div>
+          </div>
+          <div class="pt-message">
+            <div class="sender ai">IA →</div>
+            <div class="bubble ai-bubble" style="color:#FF6B6B;">Resultado genérico y sin impacto. El prompt es demasiado vago. ⚠️</div>
+          </div>
+          <div class="pt-message" style="margin-top:20px;">
+            <div class="sender user">EQUIPO (iterado) →</div>
+            <div class="bubble" style="border-left-color:var(--cyan);">Crea un guion de 45 segundos para TikTok dirigido a jóvenes de 16 años en México, explicando por qué la temperatura global subió 1.4°C usando el dato del dashboard de Horno 3. Tono: urgente pero esperanzador. Incluye un call to action.</div>
+          </div>
+          <div class="pt-message">
+            <div class="sender ai">IA →</div>
+            <div class="bubble ai-bubble">✅ Resultado específico, contextualizado y accionable. El equipo tiene su guion.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub">Formatos de Salida</h3>
+      <div class="output-types">
+        <div class="output-type">
+          <div class="ot-icon">🎬</div>
+          <div class="ot-info">
+            <h4>Video / Reel</h4>
+            <p>Guion + prompts visuales generados por IA. Producción básica in-situ.</p>
+          </div>
+          <span class="ot-badge">POPULAR</span>
+        </div>
+        <div class="output-type">
+          <div class="ot-icon">🖼️</div>
+          <div class="ot-info">
+            <h4>Infografía Visual</h4>
+            <p>Datos convertidos en imagen narrativa usando generadores de IA.</p>
+          </div>
+        </div>
+        <div class="output-type">
+          <div class="ot-icon">📊</div>
+          <div class="ot-info">
+            <h4>Presentación Interactiva</h4>
+            <p>Slides con datos propios, narración del equipo y visualizaciones IA.</p>
+          </div>
+        </div>
+        <div class="output-type">
+          <div class="ot-icon">📝</div>
+          <div class="ot-info">
+            <h4>Narrativa Visual</h4>
+            <p>Historia en formato digital: texto + imágenes + datos hilados.</p>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:20px;background:#F5F7FA;border:1px solid var(--steel);padding:20px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:10px;">// PRINCIPIOS DE USO RESPONSABLE</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;color:var(--gray-light);">→ Verificar antes de publicar</div>
+          <div style="font-size:13px;color:var(--gray-light);">→ Citar fuentes de datos originales</div>
+          <div style="font-size:13px;color:var(--gray-light);">→ Declarar el uso de IA en el contenido</div>
+          <div style="font-size:13px;color:var(--gray-light);">→ No reemplazar criterio humano</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 6 — PARTE C: HALL OF FAME ══════════ -->
+<section id="parte-c">
+  <div class="tag">06 — Microexperiencia C</div>
+  <div class="experience-header">
+    <div class="exp-number">03</div>
+    <div class="exp-header-text">
+      <h2 class="section-title" style="margin-bottom:8px;font-size:clamp(36px,5vw,72px);">HALL OF<br><span class="orange">FAME</span></h2>
+      <p>Competencia, exhibición y sistema de mejora continua</p>
+    </div>
+  </div>
+  <div class="hof-layout fade-in">
+    <div class="hof-left">
+      <h3 class="sub">Flujo de la Experiencia</h3>
+      <div class="platform-flow">
+        <div class="pf-step">
+          <span class="pf-num">01</span>
+          <div class="pf-text"><h4>Subir Proyecto</h4></div>
+        </div>
+        <div class="pf-arrow">↓</div>
+        <div class="pf-step">
+          <span class="pf-num">02</span>
+          <div class="pf-text"><h4>Encuesta de Retroalimentación</h4></div>
+        </div>
+        <div class="pf-arrow">↓</div>
+        <div class="pf-step">
+          <span class="pf-num">03</span>
+          <div class="pf-text"><h4>Evaluación Mensual</h4></div>
+        </div>
+        <div class="pf-arrow">↓</div>
+        <div class="pf-step">
+          <span class="pf-num">04</span>
+          <div class="pf-text"><h4>Exhibición en Pantalla</h4></div>
+        </div>
+        <div class="pf-arrow">↓</div>
+        <div class="pf-step" style="border:1px solid var(--orange);">
+          <span class="pf-num" style="color:var(--orange);">05</span>
+          <div class="pf-text"><h4>Premio: 2 Entradas Gratuitas</h4></div>
+        </div>
+      </div>
+      <div class="feedback-loop" style="margin-top:20px;">
+        <div class="fl-label">// SISTEMA ITERATIVO ANTI-OBSOLESCENCIA</div>
+        <p>Las encuestas alimentan un ciclo de mejora continua. El contenido del dashboard y los retos se actualizan mensualmente basado en los datos recopilados, manteniendo la experiencia siempre relevante y sorpresiva para nuevas generaciones de estudiantes.</p>
+      </div>
+    </div>
+    <div>
+      <div class="hof-showcase">
+        <div class="ba-label" style="opacity:0.04;font-size:48px;color:var(--orange);top:10px;right:10px;">HOF</div>
+        <div class="hof-screen" style="margin-top:40px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);margin-bottom:12px;letter-spacing:0.15em;">MAYO 2025 · MEJORES PROYECTOS</div>
+          <div class="hof-project">
+            <div class="hof-rank">01</div>
+            <div class="hof-proj-info">
+              <h4>El Agua que No Vemos</h4>
+              <p>Infografía interactiva · Tema: Acceso agua global</p>
+            </div>
+            <div class="hof-ticket">🎟 ×2 ENTRADAS</div>
+          </div>
+          <div class="hof-project">
+            <div class="hof-rank silver">02</div>
+            <div class="hof-proj-info">
+              <h4>Monterrey 2050</h4>
+              <p>Video narrativo · Tema: Cambio climático local</p>
+            </div>
+            <div class="hof-ticket">🎟 ×2 ENTRADAS</div>
+          </div>
+          <div class="hof-project">
+            <div class="hof-rank bronze">03</div>
+            <div class="hof-proj-info">
+              <h4>La Capa que Protege</h4>
+              <p>Presentación animada · Tema: Ozono estratosférico</p>
+            </div>
+            <div class="hof-ticket">🎟 ×2 ENTRADAS</div>
+          </div>
+        </div>
+        <div style="margin-top:20px;padding:16px;background:rgba(255,107,26,0.05);border:1px dashed rgba(255,107,26,0.3);">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:8px;">// IMPACTO DEL INCENTIVO</div>
+          <p style="font-size:13px;color:var(--gray-light);line-height:1.5;">
+            El premio de 2 entradas no es solo un incentivo económico — crea un ciclo de orgullo: el estudiante regresa al museo como <strong style="color:#1C1C1C">autor exhibido</strong>, no como visitante pasivo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 7 — ROADMAP ══════════ -->
+<section id="roadmap">
+  <div class="tag cyan">07 — Plan de Implementación</div>
+  <h2 class="section-title">ROAD<span class="orange">MAP</span></h2>
+
+  <!-- Horizontal timeline -->
+  <div style="position:relative;margin-top:16px;padding-bottom:60px;">
+    <!-- Horizontal line -->
+    <div style="position:absolute;top:48px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),#0A2540);z-index:0;"></div>
+
+    <!-- Phase labels row -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;z-index:1;">
+
+      <!-- F1 -->
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="width:48px;height:48px;background:#FFFFFF;border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--orange);margin-bottom:20px;">F1</div>
+        <div style="background:#F5F7FA;border:1px solid var(--steel);border-top:3px solid var(--orange);padding:20px 16px;width:100%;box-sizing:border-box;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--orange);letter-spacing:0.12em;margin-bottom:8px;">MES 1–2</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1C1C1C;margin-bottom:10px;text-transform:uppercase;line-height:1.1;">Diseño y Arquitectura</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:#4A5568;">→ Definición de experiencia</span>
+            <span style="font-size:11px;color:#4A5568;">→ Selección herramientas IA</span>
+            <span style="font-size:11px;color:#4A5568;">→ Prototipo dashboard</span>
+            <span style="font-size:11px;color:#4A5568;">→ Alineación Iron Lion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- F2 -->
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="width:48px;height:48px;background:#FFFFFF;border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--orange);margin-bottom:20px;">F2</div>
+        <div style="background:#F5F7FA;border:1px solid var(--steel);border-top:3px solid var(--orange);padding:20px 16px;width:100%;box-sizing:border-box;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--orange);letter-spacing:0.12em;margin-bottom:8px;">MES 3–4</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1C1C1C;margin-bottom:10px;text-transform:uppercase;line-height:1.1;">Piloto con Grupos de Prueba</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:#4A5568;">→ 3–5 grupos piloto</span>
+            <span style="font-size:11px;color:#4A5568;">→ Medición de tiempos</span>
+            <span style="font-size:11px;color:#4A5568;">→ Análisis de encuestas</span>
+            <span style="font-size:11px;color:#4A5568;">→ Detección de fricciones</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- F3 -->
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="width:48px;height:48px;background:#FFFFFF;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);margin-bottom:20px;">F3</div>
+        <div style="background:#F5F7FA;border:1px solid var(--steel);border-top:3px solid var(--cyan);padding:20px 16px;width:100%;box-sizing:border-box;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);letter-spacing:0.12em;margin-bottom:8px;">MES 5</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1C1C1C;margin-bottom:10px;text-transform:uppercase;line-height:1.1;">Iteración y Refinamiento</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:#4A5568;">→ Ajuste de contenidos</span>
+            <span style="font-size:11px;color:#4A5568;">→ Calibración rúbrica HOF</span>
+            <span style="font-size:11px;color:#4A5568;">→ Formación facilitadores</span>
+            <span style="font-size:11px;color:#4A5568;">→ Optimización de tiempos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- F4 -->
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="width:48px;height:48px;background:#FFFFFF;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);margin-bottom:20px;">F4</div>
+        <div style="background:#F5F7FA;border:1px solid var(--steel);border-top:3px solid var(--cyan);padding:20px 16px;width:100%;box-sizing:border-box;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);letter-spacing:0.12em;margin-bottom:8px;">MES 6</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1C1C1C;margin-bottom:10px;text-transform:uppercase;line-height:1.1;">Lanzamiento Oficial</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:#4A5568;">→ Apertura al público</span>
+            <span style="font-size:11px;color:#4A5568;">→ Primer HOF público</span>
+            <span style="font-size:11px;color:#4A5568;">→ Alianzas escuelas NL</span>
+            <span style="font-size:11px;color:#4A5568;">→ Comunicación oficial</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- F5 -->
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="width:48px;height:48px;background:#FFFFFF;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--cyan);margin-bottom:20px;">F5</div>
+        <div style="background:#F5F7FA;border:1px solid var(--steel);border-top:3px solid var(--cyan);padding:20px 16px;width:100%;box-sizing:border-box;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);letter-spacing:0.12em;margin-bottom:8px;">MES 7–12</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#1C1C1C;margin-bottom:10px;text-transform:uppercase;line-height:1.1;">Operación Continua</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:#4A5568;">→ Ciclo mensual activo</span>
+            <span style="font-size:11px;color:#4A5568;">→ Dashboard v2, v3...</span>
+            <span style="font-size:11px;color:#4A5568;">→ Análisis trimestral</span>
+            <span style="font-size:11px;color:#4A5568;">→ Evaluación escalabilidad</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 8 — ANÁLISIS FINANCIERO ══════════ -->
+<section id="financiero">
+  <div class="tag">08 — Viabilidad Financiera</div>
+  <h2 class="section-title">ANÁLISIS<br><span class="orange">FINANCIERO</span></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;">
+    <!-- LEFT: Cost tables -->
+    <div>
+      <h3 class="sub">Inversión Inicial (CAPEX)</h3>
+      <p style="font-size:13px;color:#4A5568;margin-bottom:16px;line-height:1.5;">Escenario conservador. Se asume que el museo ya cuenta con computadoras en el aula. No se incluye hardware nuevo.</p>
+      <table class="fin-table" style="margin-bottom:32px;">
+        <thead>
+          <tr><th>Concepto</th><th>Detalle</th><th>Costo (MXN)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Diseño UX de la experiencia</td><td>Consultoría externa, 1 vez</td><td>$35,000</td></tr>
+          <tr><td>Desarrollo plataforma de subida</td><td>SharePoint / configuración</td><td>$25,000</td></tr>
+          <tr><td>Dashboard STEM inicial</td><td>Diseño + integración datos</td><td>$30,000</td></tr>
+          <tr><td>Capacitación a facilitadores</td><td>2 sesiones de arranque</td><td>$8,000</td></tr>
+          <tr><td>Material de apoyo físico</td><td>Guías impresas, señalética</td><td>$7,000</td></tr>
+          <tr class="total"><td><strong>TOTAL CAPEX</strong></td><td></td><td class="negative"><strong>$105,000</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">Costos Operativos (OPEX / mes)</h3>
+      <table class="fin-table">
+        <thead>
+          <tr><th>Concepto</th><th>Detalle</th><th>Costo/mes (MXN)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Licencias IA</td><td>ChatGPT Plus / Copilot (10 cuentas)</td><td>$4,500</td></tr>
+          <tr><td>Facilitador de apoyo</td><td>½ tiempo, rol existente ampliado</td><td>$6,000</td></tr>
+          <tr><td>Actualización mensual dashboard</td><td>Datos + rediseño parcial</td><td>$3,500</td></tr>
+          <tr><td>Mantenimiento plataforma</td><td>Soporte técnico básico</td><td>$1,500</td></tr>
+          <tr class="total"><td><strong>TOTAL OPEX</strong></td><td></td><td class="negative"><strong>$15,500 / mes</strong></td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:20px;background:#EBEEf2;border:1px solid var(--steel);padding:16px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#4A5568;margin-bottom:8px;">// SUPUESTOS DEL MODELO</div>
+        <p style="font-size:12px;color:#4A5568;line-height:1.6;">
+          · Computadoras del aula ya disponibles (sin costo adicional)<br>
+          · Pantallas existentes en el espacio del museo<br>
+          · El facilitador absorbe la experiencia dentro de su rol actual<br>
+          · Premio de entradas HOF no contabilizado como costo financiero<br>
+          · Escenario de mínima infraestructura nueva requerida
+        </p>
+      </div>
+    </div>
+
+    <!-- RIGHT: KPIs + projection -->
+    <div>
+      <h3 class="sub">Resumen de Costos</h3>
+      <div class="kpi-grid" style="margin-bottom:28px;">
+        <div class="kpi-box">
+          <div class="kpi-val">$105K</div>
+          <div class="kpi-lbl">Inversión inicial total</div>
+        </div>
+        <div class="kpi-box c">
+          <div class="kpi-val">$15.5K</div>
+          <div class="kpi-lbl">Costo operativo mensual</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val">$186K</div>
+          <div class="kpi-lbl">Costo total Año 1</div>
+        </div>
+        <div class="kpi-box c">
+          <div class="kpi-val">$8,750</div>
+          <div class="kpi-lbl">Costo por sesión (est. 2 ses/mes)</div>
+        </div>
+      </div>
+
+      <h3 class="sub">Costo Acumulado Año 1</h3>
+      <div class="chart-bar-wrap">
+        <div class="chart-bar-row">
+          <span class="chart-bar-lbl">Mes 1</span>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:64%;"><span>$120.5K</span></div></div>
+        </div>
+        <div class="chart-bar-row">
+          <span class="chart-bar-lbl">Mes 3</span>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:74%;"><span>$151.5K</span></div></div>
+        </div>
+        <div class="chart-bar-row">
+          <span class="chart-bar-lbl">Mes 6</span>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:86%;"><span>$168K</span></div></div>
+        </div>
+        <div class="chart-bar-row">
+          <span class="chart-bar-lbl">Mes 12</span>
+          <div class="chart-bar-track"><div class="chart-bar-fill c" style="width:100%;"><span>$186K</span></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;background:#F5F7FA;border:1px solid var(--orange);padding:20px;">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:10px;">// VALORACIÓN DE IMPACTO</div>
+        <p style="font-size:13px;color:#1C1C1C;line-height:1.6;">
+          A <strong>$186,000 MXN en el primer año</strong>, la experiencia atiende a decenas de grupos de preparatoria, genera contenido de valor educativo real y posiciona a Horno 3 como el primer museo con IA activa en su oferta pedagógica en México.
+        </p>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;">
+          <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--orange);border:1px solid rgba(255,107,26,0.3);padding:4px 8px;">Inversión de bajo riesgo</span>
+          <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);border:1px solid rgba(10,37,64,0.3);padding:4px 8px;">Sin hardware adicional</span>
+          <span style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#4A5568;border:1px solid #D8DCE4;padding:4px 8px;">Modelo escalable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDE 9 — BEFORE & AFTER ══════════ -->
+<section id="before-after">
+  <div class="tag orange">09 — Impacto Transformacional</div>
+  <div class="ba-header">
+    <h2 class="section-title">ANTES <span style="color:var(--steel)">→</span> <span class="orange">DESPUÉS</span></h2>
+    <p class="body-text">Lo que cambia en Horno 3 con la implementación de <strong style="color:var(--orange)">Horno 3 × IA</strong></p>
+  </div>
+  <div class="ba-cols fade-in">
+    <div class="ba-side before">
+      <div class="ba-label">ANTES</div>
+      <div class="ba-tag">// SITUACIÓN ACTUAL</div>
+      <div class="ba-item">
+        <div class="ba-icon">📸</div>
+        <div class="ba-item-text">
+          <h4>Visita pasiva y contemplativa</h4>
+          <p>El estudiante mira, escucha y olvida. No genera nada propio durante la visita.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">📚</div>
+        <div class="ba-item-text">
+          <h4>Contenido histórico estático</h4>
+          <p>Exhibiciones que no cambian. Después de la primera visita, no hay razón para regresar.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🎙️</div>
+        <div class="ba-item-text">
+          <h4>Conocimiento unidireccional</h4>
+          <p>Facilitador habla, estudiante escucha. Sin debate, sin creación, sin colaboración real.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">⏰</div>
+        <div class="ba-item-text">
+          <h4>Impacto que dura horas</h4>
+          <p>Sin producto tangible ni incentivo para recordar la experiencia días después.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🔄</div>
+        <div class="ba-item-text">
+          <h4>Sin sistema de mejora</h4>
+          <p>No hay retroalimentación estructurada. El contenido envejece sin mecanismo de actualización.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🏭</div>
+        <div class="ba-item-text">
+          <h4>Identidad solo histórica</h4>
+          <p>Horno 3 como museo del pasado industrial. No conecta con el futuro digital del visitante.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ba-side after">
+      <div class="ba-label">DESPUÉS</div>
+      <div class="ba-tag" style="color:var(--orange);border-bottom-color:var(--orange);">// CON HORNO 3 × IA</div>
+      <div class="ba-item">
+        <div class="ba-icon">🤖</div>
+        <div class="ba-item-text">
+          <h4>Experiencia activa y co-creadora</h4>
+          <p>El equipo analiza, genera insights, crea contenido real y lo presenta. El estudiante es protagonista.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🔄</div>
+        <div class="ba-item-text">
+          <h4>Dashboard STEM que se renueva mensualmente</h4>
+          <p>Cada visita es diferente. El contenido evoluciona con la agenda global y las tendencias del momento.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">👥</div>
+        <div class="ba-item-text">
+          <h4>Aprendizaje colaborativo 100% en equipo</h4>
+          <p>Debate, negociación, roles, decisiones compartidas. Habilidades del siglo XXI en acción real.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🏆</div>
+        <div class="ba-item-text">
+          <h4>Impacto que dura semanas o meses</h4>
+          <p>El proyecto existe en una plataforma. Si gana, el estudiante regresa al museo como autor exhibido.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">📊</div>
+        <div class="ba-item-text">
+          <h4>Sistema iterativo basado en datos</h4>
+          <p>Las encuestas alimentan mejoras reales y continuas. El museo aprende de cada cohorte de estudiantes.</p>
+        </div>
+      </div>
+      <div class="ba-item">
+        <div class="ba-icon">🚀</div>
+        <div class="ba-item-text">
+          <h4>Horno 3 como laboratorio del futuro</h4>
+          <p>El museo más avanzado en uso de IA educativa en LATAM. El pasado industrial + el futuro digital.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ba-summary fade-in">
+    <div class="bas-item">
+      <div class="bas-from">Pasivo</div>
+      <div class="bas-arrow">↓</div>
+      <div class="bas-to">Co-creador</div>
+      <div class="bas-lbl">Rol del estudiante</div>
+    </div>
+    <div class="bas-item">
+      <div class="bas-from">Estático</div>
+      <div class="bas-arrow">↓</div>
+      <div class="bas-to">Mensual</div>
+      <div class="bas-lbl">Ciclo del contenido</div>
+    </div>
+    <div class="bas-item">
+      <div class="bas-from">~4 hrs</div>
+      <div class="bas-arrow">↓</div>
+      <div class="bas-to">Semanas</div>
+      <div class="bas-lbl">Vida del impacto</div>
+    </div>
+    <div class="bas-item">
+      <div class="bas-from">Regional</div>
+      <div class="bas-arrow">↓</div>
+      <div class="bas-to">#1 LATAM</div>
+      <div class="bas-lbl">Posicionamiento IA</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">HORNO 3 × IA</div>
+  <div class="f-info">MUSEO DEL ACERO · PARQUE FUNDIDORA · MONTERREY, MX · TI3002B 2025</div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--orange);">EQUIPO 1 · GRUPO 203</div>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--orange)' : '';
+    });
+  });
+</script>
+</body>
+</html>
